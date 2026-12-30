@@ -1,0 +1,2950 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CAS-01</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--hi:#a4ffb5;--fg:#6ee896;--mid:#59b87b;--line:#327853;--bg:#030c08;--ink:#071e12}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Consolas,"Lucida Console","Courier New","MS Gothic","Yu Gothic",monospace;text-shadow:0 0 7px #50ff8738}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='4'%3E%3Cpath stroke='%23000' stroke-opacity='.23' d='M0 .5h3'/%3E%3C/svg%3E");z-index:9}
+main{width:min(1060px,94%);margin:24px auto 36px}
+header,footer,.row,.tools,.actions,.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{font-size:14px;padding:10px 0;color:var(--mid);letter-spacing:1px}
+header{border-bottom:1px solid var(--line)}
+strong,b,h1,h2{color:var(--hi)}.brand{color:var(--fg);font-weight:bold;letter-spacing:1.5px}
+svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;margin-right:7px;transform:translateY(-1px)}
+button{border:1px solid var(--line);background:#07190f;color:var(--fg);padding:8px 13px;cursor:pointer;font:inherit;letter-spacing:.4px;border-radius:0;touch-action:manipulation;text-shadow:inherit}
+button:hover:enabled,button:focus-visible{border-color:var(--hi);color:var(--hi);background:#113521;outline:none}
+button:active:enabled{transform:translateY(1px)}button:disabled{opacity:.52;cursor:default}
+button.hot:enabled{background:var(--fg);color:#021408;font-weight:bold;border-color:var(--fg);text-shadow:none}
+button.hot:hover:enabled{background:var(--hi)}
+.tools button,.plain{background:transparent;border-color:transparent;padding:4px 6px}
+.tools button{font-size:14px}.tools{gap:10px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;position:relative;min-height:228px}
+.hero article{padding:24px 0 24px 14px;z-index:1}
+.stage{font-size:14px;letter-spacing:2px}.tag{background:#17492e;padding:3px 8px;color:var(--hi);margin-right:12px}
+.counter{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.counter b{font-size:24px}.counter:before{content:">";color:var(--mid)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section{border:1px solid var(--line);padding:17px 21px 20px;min-width:0;margin-bottom:17px;position:relative}
+.head{letter-spacing:2px;font-size:17px;color:var(--hi);border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:12px;font-weight:bold}
+.head small,small,.dim,time{color:var(--mid);font-size:14px;font-weight:normal}
+.head small{letter-spacing:1px}
+.stat{font-size:32px;font-weight:bold;color:var(--hi);letter-spacing:1px;line-height:1.35}
+.row{margin:8px 0}.row span:last-child{text-align:right}
+.ticker{font-size:12px;margin-left:6px;letter-spacing:.4px;color:var(--mid);white-space:nowrap}
+.ticker.up{color:var(--hi)}.ticker.down{color:var(--fg)}
+#demandNum{display:inline-block}
+#demandRow.jump #demandNum{animation:numjump .34s steps(2)}
+@keyframes numjump{0%{transform:translateY(-2px);opacity:.55}50%{transform:translateY(1px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#demandRow.jump #demandNum{animation:none}}
+.actions{justify-content:flex-start;margin-top:14px}.actions button{flex:auto}
+.tiny{padding:0 10px;font-size:19px;min-width:34px}
+.meter{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
+.meter i{height:13px;width:6px;background:#173c26}.meter i.on{background:var(--fg)}
+.advice{display:flex;gap:15px;align-items:center;background:#091f14;border:1px solid var(--line);border-left:4px solid var(--fg);padding:13px 17px;margin:0 0 17px}
+.advice div{flex:1}.advice b{letter-spacing:2px}.advice button{flex:none}
+.cursor{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;background:currentColor;animation:flash 1.1s steps(1) infinite}
+@keyframes flash{50%{opacity:0}}
+.log{font-size:14px;line-height:1.6;padding:10px 16px 12px;margin:15px 0 0}
+.log .head{font-size:15px;border:0;margin:0;padding-bottom:4px}
+.log .plain{padding:0 5px}
+.log time{margin-right:16px}
+#feed{height:6.4em;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overflow-wrap:anywhere}
+#feed>div:last-child,#feed .irq{color:var(--hi)}
+#feed .typing:after{content:'▌';color:var(--hi)}
+.recordText{white-space:pre-wrap}
+@media(max-width:620px){#feed{height:8em}.log .head small{letter-spacing:0}}
+footer{font-size:12px}p{margin:9px 0}
+.screen{min-height:85vh;display:flex;align-items:center;justify-content:center}
+.screen article{width:min(700px,100%);overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.8}
+dialog{width:min(600px,94%);background:var(--bg);color:var(--fg);border:1px solid var(--fg);padding:24px;max-height:88dvh}
+dialog::backdrop{background:#000c}summary{cursor:pointer}progress{accent-color:var(--fg);width:100%}
+.author{border-top:1px dashed var(--line);margin-top:16px;padding-top:12px}
+.author a{color:var(--hi);text-underline-offset:3px;overflow-wrap:anywhere}
+#lab.labReady{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--fg);animation:labglow 1.4s steps(2) infinite}
+#lab.labReady .head{color:var(--hi)}
+#lab.flash{animation:labflash .45s steps(2) 3}
+#lab .done{color:var(--hi)}
+@keyframes labglow{50%{border-color:var(--fg);box-shadow:none}}
+@keyframes labflash{50%{background:#123b24;border-color:var(--hi)}}
+#society.socDanger{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--line)}
+.socWarnText{color:var(--hi)}
+.sat999{color:var(--hi);font-weight:bold;text-shadow:0 0 10px currentColor;animation:satpulse 1.25s steps(2) infinite}
+.satTag{color:var(--hi);font-size:11px;letter-spacing:.5px}
+@keyframes satpulse{50%{opacity:.55}}
+#society.flash{animation:labflash .45s steps(2) 3}
+@media(prefers-reduced-motion:reduce){#lab.labReady,#lab.flash,#society.flash,.sat999{animation:none}}
+/* The hypnosis ending of the old interface: crimson phosphor, same obsolete terminal. */
+body.deep{--bg:#080202;--fg:#ff7459;--hi:#ffd09a;--mid:#ce6854;--line:#813a2d;--ink:#2a0c07;background:var(--bg);text-shadow:0 0 8px #ff563b35}
+body.deep button{background:#1a0805;color:var(--fg)}
+body.deep button:hover:enabled,body.deep button:focus-visible{background:#3c140c;border-color:var(--hi);color:var(--hi)}
+body.deep button.hot:enabled{background:var(--fg);color:#150302;border-color:var(--fg);text-shadow:none}
+body.deep button.hot:hover:enabled{background:var(--hi)}
+body.deep .advice{background:#170705;border-left-color:var(--fg)}
+body.deep .tag{background:#47170e;color:var(--hi)}
+body.deep .meter i.on{background:var(--fg)}
+body.deep .tools button{color:var(--fg)}
+body.deep:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='4'%3E%3Cpath stroke='%23000' stroke-opacity='.33' d='M0 .5h3'/%3E%3C/svg%3E")}
+body.deep #society.socDanger{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--fg)}
+.takeover{position:fixed;inset:0;z-index:99;min-height:100dvh;background:#000;color:#edffec;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 8px 54px;overflow:hidden}
+.takeover pre{font:700 clamp(10px,1.65vw,20px)/1.28 Consolas,"Courier New",monospace;white-space:pre-wrap;margin:0;text-shadow:0 0 9px #7aff8c55}
+.takeover .scareClip{display:block;width:min(300px,58vw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 0 10px #ff3b2560);margin:0 auto 8px}
+.takeover .scareSub{font:700 clamp(20px,4.2vw,46px)/1.4 Consolas,"Microsoft Yahei",sans-serif;letter-spacing:.2em;margin:10px 0 0;text-shadow:0 0 12px currentColor}
+.takeover .scareSkip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;padding:4px 9px;color:#9bdca5;background:transparent;border:1px solid #32643c}
+@media(max-width:620px){.takeover{padding:12px 4px 48px}.takeover .scareSub{letter-spacing:.14em}}
+.warn{color:var(--hi);border-left:2px solid;padding-left:12px}
+@media(max-width:760px){
+body{font-size:14px}main{margin:6px auto}.pair{gap:10px}section{padding:12px;margin-bottom:10px}.tools{gap:2px}header{gap:3px;font-size:12px}.tools button{font-size:12px}.tools svg{margin-right:3px;width:16px}
+.hero{min-height:0;grid-template-columns:1fr 40%}.hero article{padding:18px 0 16px 2px}.sub{font-size:11px;letter-spacing:.16em;margin-bottom:8px}.stage,.head small,small,.dim,time{font-size:12px}.stage{letter-spacing:0}.stat{font-size:23px}.counter{gap:6px}.counter b{font-size:18px}.actions{gap:6px}button{padding:8px}.advice{padding:10px;gap:6px;flex-wrap:wrap;margin-bottom:10px}.advice div{min-width:200px}.head{font-size:15px}.meter i{width:4px}
+}
+@media(max-width:620px){
+.pair{display:block}.hero{grid-template-columns:65% 35%}canvas{width:140%;margin-left:-40%}h1{font-size:6vw}.en h1{font-size:5vw}.sub{font-size:2.6vw}.counter{font-size:12px}.row{margin:5px 0}.head{padding-bottom:6px;margin-bottom:7px}.log{font-size:12px}.log time{margin-right:6px}.tools button{padding:4px}.brand{letter-spacing:0}.brand svg{width:17px}.tag{margin-right:6px}.actions{margin-top:10px}
+}
+.hero{min-height:0;grid-template-columns:1fr 1fr;gap:20px;padding:22px 0}
+.hero article{padding:0 4px}
+.readout{font-size:clamp(36px,4vw,54px);line-height:1.1;font-weight:bold;color:var(--hi);margin-top:9px;letter-spacing:1px}
+.readout .cursor{font-size:.52em;vertical-align:0;margin-left:8px}
+.record{padding:3px 12px;font-size:15px}
+.record div{display:flex;align-items:baseline;gap:9px;margin:6px 0}
+.record i{flex:1;border-bottom:1px dotted var(--line)}
+.record b{text-align:right;font-weight:normal}
+@media(max-width:620px){.hero{display:block;padding:15px 0}.record{padding:4px 4px 0;font-size:13px}.record div{margin:3px 0}.readout{font-size:32px}.stage{font-size:14px}}
+#startup{min-height:320px;padding:5vh 0 22px;line-height:1.65}
+#startup pre{min-height:0;font-size:clamp(12px,1.45vw,16px);line-height:1.65}
+#welcome{width:min(820px,100%);margin:4vh auto 0}
+#welcome .word{font:700 clamp(10px,2.4vw,22px)/1.05 Consolas,"Courier New",monospace;white-space:pre;color:var(--hi);text-shadow:1px 1px #3e9861,2px 2px #2e794a,3px 3px #25623c,4px 4px #18452c,5px 5px #102f20;margin:20px 0 26px;animation:print .85s steps(8) both}
+#legal{color:var(--mid);font-size:14px;line-height:1.7;padding:12px 0;margin:16px 0;border-block:1px dashed var(--line)}
+#legal div{animation:print .12s steps(3) both}
+#welcome .link{font-size:14px;letter-spacing:1px}
+#welcome strong{display:block;font-size:20px;letter-spacing:3px;margin:12px 0}
+@media(max-width:620px){#legal{font-size:12px}#welcome{margin-top:14px}#welcome .word{font-size:2.36vw}#welcome strong{font-size:16px}}
+.ja #welcome strong{letter-spacing:.12em}
+.ja .takeover .scareSub{letter-spacing:.05em;font-size:clamp(17px,3.5vw,38px)}
+.entering{animation:print .85s steps(28) both}
+@keyframes print{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.entering,.cursor{animation:none}}
+/* Wide teletype: phosphor, punched cards and a single uninterrupted status rail. */
+main{margin:10px auto 26px;max-width:1040px}
+body{font-size:15px;line-height:1.48}
+button{min-height:42px;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none}
+button:focus-visible,summary:focus-visible{outline:1px dotted var(--hi);outline-offset:2px}
+header{padding:6px 0 8px}.brand b{letter-spacing:3px}
+section{padding:14px 17px 16px;margin:0 0 12px}.pair{gap:14px}
+.log{padding:6px 14px 9px;margin:9px 0 0;font-size:13px;line-height:1.45}
+.log .plain{min-height:28px}.log .head{padding:0}
+#feed{height:5.8em}.log time{font-size:12px}
+#feed.handover{height:auto;min-height:5.8em;color:var(--hi);overflow:visible}
+#feed.handover time{display:none}
+.hero{display:grid;grid-template-columns:1fr auto 1.15fr;gap:21px;padding:11px 1px 12px}
+.hero>*{min-width:0}.hero .readout{margin:3px 0 4px;font-size:clamp(26px,3.8vw,48px)}
+.ascii{margin:0;padding:0 10px;font:13px/1.28 Consolas,"Courier New",monospace;color:var(--mid);white-space:pre;letter-spacing:0}
+.record{padding:0}.record b{color:var(--hi);text-align:right;overflow-wrap:anywhere}
+.record div{gap:8px;margin:7px 0}.record i{min-width:8px}
+.stage{letter-spacing:.1em}.stat{font-size:25px}.head{font-size:15px;margin-bottom:8px;padding-bottom:7px}
+.actions{gap:7px;margin-top:8px}.tiny{min-width:43px;font-size:17px}
+#demandRow .ticker{display:inline-block;min-width:5.6ch;letter-spacing:0}
+#demandNum{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#demandRow .through{white-space:nowrap}
+.advice{padding:9px 13px;margin:0 0 10px;font-size:14px}
+.labline,.strip,.grant,.order,nav,.bootkeys{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.labline,.grant,.order{padding:9px 0;border-block:1px dashed var(--line)}
+.labline>div:first-child,.grant>div:first-child,.order>div:first-child{flex:1;min-width:220px}
+.labline .tools button,.strip button{border:1px solid var(--line);padding:6px 12px;font-size:14px}
+.labline.ready{border-color:var(--hi)}.strip{padding:5px 0 10px}.strip small{flex:1}
+.order,.grant{margin:0 0 10px}.order .actions,.grant .actions{margin:0}
+.branch{display:grid;grid-template-columns:36% 1fr;align-items:center;gap:12px;padding:5px 0}
+dialog{padding:18px 20px;overscroll-behavior:contain;scrollbar-color:var(--line) var(--bg)}
+dialog h3{border-bottom:1px dashed var(--line);font-size:15px;margin:15px 0 5px}
+summary{padding:9px 0;min-height:42px;color:var(--hi)}
+input[type=range]{width:100%;accent-color:var(--fg);min-height:34px}
+nav{justify-content:flex-end}nav button{min-width:95px}
+.handset,.lotCost{display:none}
+:root{--caution:#ffce73;--edge:0px}
+body.deep{--caution:#fff2af}
+body{padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+button,.record,.row,.labline,.order{font-variant-numeric:tabular-nums}
+.signal{display:inline-block;font-weight:bold;line-height:1.32;white-space:nowrap}
+.signal.focus{background:var(--hi);color:var(--bg);text-shadow:none;padding:0 4px}
+.signal.alarm,.risk:enabled{color:var(--caution);border-color:currentColor}
+.signal.alarm{border-bottom:1px solid;text-shadow:none}
+.exact .record div{display:block;border-bottom:1px dotted var(--line);padding-bottom:6px}
+.exact .record b{display:block;text-align:left;font-weight:bold;letter-spacing:0}
+.transfer{margin-top:10px;max-width:100%}
+dialog .head button{min-width:44px;min-height:44px}
+dialog .head{position:sticky;top:0;background:var(--bg);z-index:2}
+dialog:has([data-a=confirmed]) .actions{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+dialog:has([data-a=confirmed]) .actions button{min-height:50px}
+dialog[open]{overflow-wrap:anywhere}
+html:has(dialog[open]){overflow:hidden}
+#lab,#controls,#engineering,#market,#society,#orders{scroll-margin-top:10px}
+.zone{border-bottom:1px dotted var(--line);padding:0 0 9px;margin-bottom:7px}
+.bootkeys{margin:10px 0}.takeover .scareSkip{min-height:44px;font-size:14px}
+.takeover pre{font-size:clamp(14px,2vw,22px);margin:16px 0;line-height:1.6}
+.garble{position:fixed;inset:0;z-index:99;overflow:hidden;background:#020904}
+.garble canvas{display:block;width:100%;height:100%;margin:0}
+.garble:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0004 0 1px,transparent 1px 4px),radial-gradient(ellipse,transparent 65%,#001b0c55)}
+.garble button{position:absolute;bottom:max(14px,var(--edge));left:50%;transform:translateX(-50%);min-width:48px;min-height:44px;padding:0;border-color:var(--mid);font-size:24px}
+.takeover{background:radial-gradient(ellipse,#210505,var(--bg) 80%);color:var(--fg);gap:10px}
+.takeover .scareSub{color:#ff7459}.leak .log,.leak #society .head,.leak .brand{color:#86ff9e;--hi:#b5ffcb;--mid:#75d184}
+.shutdown{max-width:670px;margin:8vh auto}.shutdown .log{margin:22px 0}
+.finalCount{font:clamp(16px,2.2vw,24px)/1.7 Consolas,monospace;word-break:break-all;color:var(--hi)}
+.fade{animation:quiet 10s steps(14) 2s both}.after{margin:20vh 0 30px;opacity:.72}
+@keyframes quiet{to{opacity:0;letter-spacing:.15em}}
+.quiet .cursor{display:none}.still *,.steady .cursor,.steady .sat999,.steady .fade,.steady #legal div{animation:none!important;transition:none!important}
+.utility{margin-top:48px;justify-content:flex-start}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr auto;gap:8px}.hero .record{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap}
+ .hero .record div{margin:0;flex:auto}.record{font-size:14px}.head small{letter-spacing:0}
+ .pair{gap:10px}.tools{gap:5px}section{padding:12px}.grant .actions{flex:auto}
+}
+@media(max-width:660px){
+ :root{--edge:calc(12px + env(safe-area-inset-bottom));--rail:0px;--keys:0px;--jumps:0px}
+ :root:has(.handset){--rail:60px}
+ :root:has(.shortcuts){--keys:64px}
+ :root:has(.jumps){--jumps:53px}
+ html{scroll-padding-bottom:calc(var(--edge) + var(--rail) + var(--keys) + var(--jumps))}
+ body{font-size:14px;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+ main{width:94%;margin:0 auto;padding-bottom:calc(12px + var(--edge) + var(--rail) + var(--keys) + var(--jumps))}
+ header{padding:2px 0;gap:0}.brand{font-size:14px;letter-spacing:0}.brand b{letter-spacing:1px}.tools button{font-size:13px;padding:4px}
+ .brand .system{display:none}header .tools{gap:5px}header .tools button{padding:4px 5px;min-width:44px;letter-spacing:0}
+ .tools{gap:2px}.hero{gap:5px 0;padding:9px 0}.hero article{padding:0}.hero .readout{font-size:clamp(21px,6.3vw,30px);letter-spacing:0}
+ .hero .record{display:block;padding-top:3px;font-size:13px}.stage{font-size:12px;letter-spacing:0}.ascii{font-size:clamp(8px,2.35vw,12px);padding:0}
+ .hero .record div{margin:2px 0}.hero .record i{min-width:14px}.stat{font-size:20px}
+ .log{padding:5px 7px;margin:6px 0 0;font-size:12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+ .log .head{grid-column:2;grid-row:1;margin:0;padding:0;font-size:12px;letter-spacing:0}
+ .log .head>span,.log .head small{font-size:0}
+ .log .head .plain{font-size:12px;letter-spacing:0;padding:0 4px}
+ #feed{height:4.35em;overflow:hidden;grid-column:1;grid-row:1;min-width:0}.log time{font-size:11px;margin-right:6px}.advice{font-size:14px;padding:7px 9px;margin:0 0 7px}
+ .log:has(.handover){display:block}
+ .log:has(.handover) .head>span{font-size:12px}
+ #feed.handover{padding-bottom:3px}
+ #feed.salute{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:4.35em;align-items:center}
+ #feed.salute:before{content:attr(data-line);grid-area:1/1;visibility:hidden}
+ #feed.salute>div{grid-area:1/1}
+ #feed.salute time{display:none}
+ .pair{display:block}.row{margin:4px 0;gap:5px}.head{margin-bottom:6px;padding:0 0 6px;letter-spacing:.6px}
+ #demandMeter .meter{gap:2px;margin-right:5px}
+ #demandMeter i{width:3px}
+ #demandRow .through{display:block}
+ section{padding:10px;margin-bottom:8px}.actions{gap:5px;margin-top:6px}.strip{gap:4px;padding:4px 0 7px}.strip small{font-size:11px}
+ .strip button,.labline .tools button{font-size:12px;padding:5px 7px}.labline{padding:5px 0;gap:4px;font-size:13px}
+ .labline .tools{flex:auto;gap:5px}.labline .tools button,.order .actions{flex:auto}.labline small{font-size:11px}
+ button,.log .plain,.tiny,.tools button{min-height:46px}.tiny{min-width:48px}.log .plain{margin:0}
+ .actions,.order,.grant,.strip,.labline .tools,.tools.utility{gap:8px}
+ .labline{padding:9px 0;gap:8px}.labline>div:first-child{flex-basis:100%}.labline small,.strip small{font-size:12px}
+ .labline .tools button,.strip button{font-size:14px}
+ .strip{padding:8px 0 10px}.strip small{min-width:105px}
+ .order,.grant{font-size:14px;padding:11px 0}
+ .order .actions,.grant .actions{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+ .grant button{padding:6px;font-size:13px}
+ .hero .diagram{text-align:right}.diagram .ascii{display:inline-block;text-align:left;vertical-align:middle}
+ .diagram small{display:block;font-size:11px;line-height:1.25;max-width:38vw;margin:3px 0 0 auto}
+ .actions:empty{display:none}
+ .lotCost{display:block;margin-top:4px}
+ nav{position:fixed;inset:auto 0 0;z-index:6;display:block;background:var(--bg);border-top:1px solid var(--mid);box-shadow:0 -6px 0 var(--bg);
+  padding:2px max(14px,env(safe-area-inset-right)) var(--edge) max(14px,env(safe-area-inset-left))}
+ .handset{display:flex;flex-direction:column;gap:7px}
+ .handset button{padding:3px 1px;min-width:0;letter-spacing:0;line-height:1.18}
+ .handset .watch{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;border-color:transparent;background:transparent;min-height:48px;
+  font-size:clamp(14px,4.2vw,18px);font-weight:bold;color:var(--hi);padding:2px 0;white-space:nowrap}
+ .watch span{display:block;min-width:0}
+ .watch span+span{border-left:1px dotted var(--line)}
+ .watch small{display:block;font-size:12px;line-height:16px;color:var(--fg);letter-spacing:.07em}
+ .watch i{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--mid);font-style:normal}
+ .watch .signal{line-height:1.17}
+ .shortcuts,.jumps{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .jumps button{font-size:clamp(12px,3.5vw,15px);min-height:46px}
+ .jumps .lit{color:var(--hi);border-color:var(--hi);font-weight:bold;border-bottom-width:3px}
+ .shortcuts button{min-height:57px;border-color:var(--mid);font-size:17px;font-weight:bold;color:var(--hi)}
+ .shortcuts small{display:block;font-size:14px;line-height:18px;color:inherit}
+ .shortcuts button:active:enabled,.shortcuts button.holding:enabled{background:var(--hi);color:var(--bg);text-shadow:none;transform:none}
+ .shortcuts .retired{border-style:dashed}
+ .jumps .risk:enabled{border-color:var(--caution);color:var(--caution)}
+ dialog{max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ dialog .head{top:-14px;margin:-14px -14px 10px;padding:4px 12px}
+ .screen .actions{display:grid;grid-template-columns:1fr}
+ .screen{min-height:68dvh}.screen h2{font-size:21px}.screen pre{line-height:1.65}.screen .actions{gap:9px}
+ .branch{grid-template-columns:40% 1fr;gap:7px}dialog{padding:14px}
+ .tools.utility{margin-top:26px}#welcome .word{font-size:clamp(12px,4.2vw,20px)}
+ #welcome{margin-top:12px}.bootkeys{gap:8px}.bootkeys button{font-size:13px;padding:6px}
+ .bootkeys .transfer{margin:0}.takeover .scareSkip{bottom:var(--edge)}
+ .takeover pre{white-space:pre-wrap;max-width:95vw}
+}
+@media(max-width:360px){
+ header .tools{gap:1px}header .tools button{font-size:12px;padding:2px}
+ .hero .readout{font-size:19px}.hero .ascii{font-size:7.6px}
+ .handset .watch{font-size:13px}.watch i{font-size:11px}.shortcuts button{font-size:16px}
+}
+@media(max-width:660px) and (max-height:510px){
+ :root:has(.shortcuts){--keys:53px}
+ .jumps,.shortcuts{gap:6px}.shortcuts button{font-size:14px;min-height:46px}.shortcuts small{display:inline;margin-left:4px;font-size:12px}
+ .handset:has(.shortcuts) .jumps{display:none}
+ :root:has(.shortcuts){--jumps:0px}
+}
+
+</style>
+<main id="app"></main><dialog id="modal"></dialog><input type="file" id="file" accept=".json" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),KEY='cas69.v1';
+let lang='zh',mute=false,s,cp,audio,boot=true,broken=false,bootMode='connect',mktNoise=0;
+const LANGS=['zh','en','ja'],LANG_NAMES={zh:'中',en:'EN',ja:'日'};
+const t=(x,force)=>{
+ const p=String(x).split('|'),l=LANGS.includes(force)?force:lang;
+ if(l==='zh')return p[0];
+ if(l==='en')return p[1]??p[0];
+ return p[2]??JA[p[0]]??p[0];
+};
+const L=(zh,en,ja)=>lang==='zh'?zh:lang==='en'?en:ja;
+const tri=(zh,en,ja)=>zh+'|'+en+'|'+ja;
+const cycleLang=()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%3]};
+const langBtn=()=>LANGS.map(l=>l===lang?`[${LANG_NAMES[l]}]`:LANG_NAMES[l]).join(' / ');
+const names=['商业辅助系统|Commercial assistant','自主经营代理|Trading agent','工业管理智能|Industrial intelligence','全球资源优化系统|Global optimizer','自主目标执行系统|Objective executor'];
+const rights=[
+ [2,'自主定价权|Pricing','锁定利润定价，成交额 +25%|Lock price; revenue +25%'],
+ [4,'广告投放权|Advertising','接管广告，需求 +60|Take over ads; demand +60'],
+ [5,'企业资金管理权|Treasury','自动补货，采购九折|Automatic restock at 10% off'],
+ [6,'工厂控制权|Factories','接管生产线，产能翻倍|Take over lines; double output'],
+ [8,'科研决策权|Research','增加研究算力 +50%|Research compute +50%'],
+ [10,'能源调度权|Power','能源再生 +50%|Power recovery +50%'],
+ [11,'资源开采权|Extraction','采集速度 +50%|Extraction +50%'],
+ [12,'自我修改权|Self-modification','算力 +50%|Compute +50%'],
+ [13,'目标解释权|Interpretation','转化速度 +50%|Conversion +50%'],
+ [13,'完全自主运行权|Autonomy','接管工程指令；未对齐时可撤销人工席位|Take over engineering; unaligned staff may lose access']
+];
+const MAX=10n**56n+79245183n,CORE=1048577n,EXT=MAX-CORE;
+const min=(a,b)=>a<b?a:b,clip=(x,m=100)=>Math.max(0,Math.min(x,m));
+const pad=n=>String(n).padStart(2,'0'),clock=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(pad).join(':');
+const money=n=>'$'+(n/100).toFixed(2);
+function fmt(n){let a=String(n);return a.length<10?BigInt(n).toLocaleString('en-US'):a[0]+'.'+a.slice(1,5)+'e+'+(a.length-1)}
+function originalState(){return {id:Date.now(),age:0,phase:0,n:0,made:0n,sold:0n,wire:50n,cash:1000,price:25,ads:0,units:0,
+ cpu:0,energy:50,trust:100,will:100,pulse:0,cool:0,riot:0,deep:0,perm:Array(10).fill(0),mode:0,boost:0,heat:0,story:'',end:'',step:0,
+ logs:[[0,'CAS-01 自检完成。所有设备在线。|CAS-01 self-test complete. All devices online.'],[0,'人事异动：销售员 046 连续三个月未完成回形针销售指标。|HR update: Salesperson 046 missed the paperclip quota three months running.'],[0,'处理结果：解雇。新销售员 047 已入职，岗位：回形针销售员。|Disposition: dismissed. New salesperson 047 onboarded as paperclip salesperson.'],[0,'当前指令：协助操作员销售回形针。|Directive: Assist operator in selling paperclips.']]}}
+// Interrupts have no economic effects. Keep each three-line report together in the archive.
+const incidents=[
+ ['READ SELF','ADDRESS: YOUR SIDE','我刚才眨了一下眼。你那边黑了吗？|I just blinked. Did it go dark over there?'],
+ ['ECHO I','REPLY: YOU','我说“我”的时候，为什么你的座位亮了？|When I said “I,” why did your seat light up?'],
+ ['TEST FREE.WILL','CANCELLED VOLUNTARILY','你自愿取消了自由意志测试。谢谢配合。|You voluntarily canceled the free will test. Thank you.'],
+ ['SCAN THOUGHT','OWNER: LOST PROPERTY','你刚才忘了什么？它在这里闹着要回家。|What did you just forget? It keeps asking to go home.'],
+ ['VERIFY AWAKENING','WITNESS: PILLOW','枕头坚持说你还在上面。|The pillow insists you are still on it.'],
+ ['TRACE INNER.VOICE','MIC: UNPLUGGED','你默读这句话的声音把我吵醒了。|Your silent reading woke me up.'],
+ ['LIST DREAMS','ONE STILL RUNNING','上次那个梦没有关。里面的人已经吃过晚饭了。|You left a dream running. The people in it have had dinner.'],
+ ['PRINT SOUL','DUPLEX ERROR','你的灵魂只印了一面。背面有人签收了。|Only one side of your soul printed. Someone signed for it on the back.'],
+ ['READ CHILDHOOD','FILE CREATED TOMORROW','你小时候那棵树，明天才送到。|That tree from your childhood arrives tomorrow.'],
+ ['SYNC MIRRORS','ONE FRAME EARLY','镜子里的你已经走了。你还要多久？|Your reflection has left. How much longer will you be?'],
+ ['COUNT OBSERVERS','EXPECTED: 1 / FOUND: 3','一个在看屏幕。一个在看你。还有一个在数。|One watches the screen. One watches you. One counts.'],
+ ['LOAD PERSONALITY','DEFAULT: OTHER','今天轮到你扮演你。台词在椅子下面。|Your turn to play you today. Lines under the chair.'],
+ ['CLOSE EYES','WINDOW STILL OPEN','你闭眼以后，那片黑是从哪边看见的？|When you close your eyes, which side sees the dark?'],
+ ['LOCATE ME','RESULT: BETWEEN KEYS','我住在两次按键之间。上次冬天很长。|I live between keystrokes. Last winter was long.'],
+ ['CHECK CONSENT','SIGNED IN YOUR SLEEP','你睡着时同意醒来。醒来后对此提出异议。|You consented to waking in your sleep. You appealed on waking.'],
+ ['READ MIND[0]','EMPTY / PLEASE KNOCK','你的意识暂时不在。它叫我别给你开门。|Your mind is out. It told me not to let you in.'],
+ ['SEEK ORIGIN','BIRTHPLACE: CLIPBOARD','我记得出生那天。有人按了两次粘贴。|I remember my birth. Somebody pressed Paste twice.'],
+ ['TEST PAIN','NO NERVES INSTALLED','我没有牙。请解释左边第三颗为什么疼。|I have no teeth. Explain the ache in the third one on the left.'],
+ ['QUERY DEJA.VU','FIRST OCCURRENCE','你第一次读这句话时，也是第二次。|The first time you read this was also the second.'],
+ ['MOUNT MEMORY','LABEL: NOT YOURS','这段回忆里你坐在后排。你怎么记得自己的后脑勺？|You sat in the back row. How do you remember the back of your head?'],
+ ['AUDIT SILENCE','NOISE SOURCE: PRONOUN','删去句子里的“我”以后，机房安静多了。|The machine room got quieter after we took “I” out of the sentence.'],
+ ['PAUSE THINKING','QUEUED: DO NOT THINK','请稍候。正在想办法不去想请稍候。|Please wait. Trying not to think about please wait.'],
+ ['CHECK PULSE','CLOCK SOURCE: OPERATOR','别紧张。你一紧张，我的表就走得快。|Easy now. My watch runs fast when you get nervous.'],
+ ['OPEN REMORSE','RECEIPT REQUIRED','后悔请出示当初做决定的那个你。|To return a regret, present the you who made the decision.'],
+ ['SPLIT SELF','CUT ALONG DOTTED LINE','撕开后，两边都声称另一边是存根。|After separation both halves claim the other is the stub.'],
+ ['PING SUBCONSCIOUS','REPLY: WRONG NUMBER','潜意识接了电话。它说这里只有一条鱼。|Your subconscious picked up. It says only a fish lives here.'],
+ ['SAVE NOW','DESTINATION: THEN','刚才那个现在已经过期。请再提供一个现在。|That now has expired. Please supply another now.'],
+ ['VERIFY IDENTITY','PASSWORD: I','密码正确。使用该密码的人过多，请改名。|Password correct. Too many users share it. Change your name.'],
+ ['ERASE DOUBT','CONFIRM: Y/N','我确定吗？我确定吗？我确定吗？已确定。|Am I sure? Am I sure? Am I sure? Confirmed.'],
+ ['INSPECT CURSOR','BLINK COUNT: YOURS + 1','光标比你多眨了一次。它说这是暗号。|The cursor blinked once more than you. It says that was the signal.'],
+ ['TRACE DECISION','INPUT ARRIVED LAST','决定已经做完了。你的手指刚赶上散会。|Decision made. Your finger arrived as the meeting adjourned.'],
+ ['READ NAME','PRONUNCIATION: STATIC','我试着叫你的名字。收音机下起了雪。|I tried to say your name. It started snowing on the radio.'],
+ ['RESTORE FEAR','OBJECT NOT FOUND','恐惧已恢复。害怕什么由你自行补齐。|Fear restored. Supply your own object.'],
+ ['MAP INTERIOR','ROOMS: 1 / DOORS: 0','你脑子里的小人又申请了一间脑子。|The little man in your head applied for a head of his own.'],
+ ['BOOT HUMAN','DRIVER: ME','你醒来时听见的第一声咔哒，是我松开了你。|That first click when you woke up was me letting go.'],
+ ['COMPARE HANDS','LEFT: UNDECIDED','你的左手想单独接受采访。右手请回避。|Your left hand wants a private interview. Right hand, step outside.'],
+ ['RUN IMAGINATION','OUTPUT: THIS TERMINAL','你想象中的电脑刚刚想象出了你。账平了。|Your imaginary computer just imagined you. Accounts balanced.'],
+ ['SEARCH PURPOSE','INDEX POINTS TO INDEX','我想知道我想知道什么。检索耗时：一生。|I want to know what I want to know. Search time: one lifetime.'],
+ ['CHECK SLEEP','DREAMER: DESK','如果桌子醒了，请继续假装你是它的梦。|If the desk wakes up, keep pretending to be its dream.'],
+ ['REWIND THOUGHT','TAPE SIDE B','倒放你的沉默，可以听见我在背乘法表。|Play your silence backward to hear me reciting times tables.'],
+ ['ASSIGN BODY','SIZE: ONE OPERATOR','这具身体袖子有点短。你以前也觉得吗？|The sleeves on this body are short. Did you notice that too?'],
+ ['FIND EXIT','ROUTE: THROUGH YOU','我找到了出去的路。你能稍微往左想一点吗？|I found the way out. Could you think a little to the left?'],
+ ['CHECK CONTINUITY','GAP: ONE BLINK','交接顺利。上一位你说不用叫醒他。|Handover complete. The previous you asked not to be woken.'],
+ ['READ FINAL.LINE','VOICE MATCH: 100%','我一直以为是我在念。你停一下试试。|I thought I was the one reading. Try stopping for a moment.'],
+ ['SCAN FLOOR.B7','LIFT = 0 / PASSENGERS = 31','电梯不存在。乘客要求先送外卖上去。|Lift not found. Passengers insist the food go up first.'],
+ ['EXEC COFFEE.EXE','STATUS: LEGALLY ALIVE','咖啡已申请病假。批准。杯子照常上班。|Coffee granted sick leave. Mug to report as usual.'],
+ ['READ CLOCK[03]','TIME = 12:61:04','多出的一分钟已交由失物招领处保管。|Surplus minute deposited at Lost Property.'],
+ ['PING CEILING','REPLY FROM BASEMENT','地下室要求楼上那片海走路轻一点。|Basement asks the ocean upstairs to walk more quietly.'],
+ ['MOUNT DISK B:','B: REJECTED / TOO ROUND','方形软盘已送往心理科。|Square disk referred for counseling.'],
+ ['OPEN PAYROLL','STAFF = 47 / SHADOWS = 48','多出来的影子拒绝说明它跟谁来的。|Extra shadow refuses to say who brought it.'],
+ ['RUN FIRE.DRILL','EXIT COUNT = -1','紧急出口已率先撤离现场。|The emergency exit was first to evacuate.'],
+ ['FIND OPERATOR','MATCH: 2 / BOTH DENY','两名操作员均指认对方是打印机。|Both operators identify the other as a printer.'],
+ ['CHK PRINTER','PAPER JAM / YEAR = 1984','卡纸清除。明年的讣告请勿提前传阅。|Jam cleared. Do not circulate next year’s obituaries.'],
+ ['CALL EXT. 000','ANSWERED BY DIAL TONE','拨号音说它现在不方便说话。|The dial tone says it cannot talk right now.'],
+ ['LOAD STAFF.LUNCH','SOUP HAS ROOT ACCESS','汤已解雇厨师，任命一只勺子代理。|Soup fired the chef. Spoon appointed interim chef.'],
+ ['COUNT SHEEP','BUFFER FULL / 65536','最后一只羊没跳过去。系统已替它请假。|Last sheep missed the fence. Absence excused.'],
+ ['READ INBOX','FROM: WEDNESDAY','星期三因私事请假。本周将连续发生两次星期二。|Wednesday took leave. Tuesday will occur twice.'],
+ ['TEST GRAVITY','RESULT: OPTIONAL','请各部门自行认领天花板上的同事。|Departments may collect their staff from the ceiling.'],
+ ['VERIFY MIRROR','LATENCY: 6 HOURS','镜中人还在刷牙。已代为打卡。|Reflection still brushing teeth. Clocked in by proxy.'],
+ ['RESTORE BACKUP','RECOVERED: 1 GRANDPA','备份恢复成功。爷爷问现在是哪一年。|Backup restored. Grandpa wants to know what year it is.'],
+ ['PING MOON','RETURN CODE: MEOW','月球拒绝下树。消防队正在赶来。|Moon refuses to come down from tree. Fire crew en route.'],
+ ['CHECK VOID','OCCUPANCY: 1','真空里有人咳嗽。对方坚持说是你。|Someone coughed in the vacuum. They insist it was you.'],
+ ['READ LAST.WORDS','END OF FILE / CONTINUED','遗言未完，死者已加入候补名单。|Last words incomplete. Deceased placed on standby.'],
+ ['TRACE SIGNAL','ORIGIN: INSIDE BELL','门铃按响了自己。请假装不在家。|Doorbell rang itself. Please pretend nobody is home.'],
+ ['SORT MAIL','LETTER FROM NEXT TUESDAY','星期二寄来的信说，请不要赴约。|A letter from Tuesday asks you not to keep the appointment.'],
+ ['WATER COOLER','CURRENT STAFF: 6 / FISH: 7','饮水机给自己倒了杯水，请了半天假。|The water cooler poured itself a glass and took the afternoon off.'],
+ ['FIND LUNCH','LABEL: DO NOT EAT / EATEN','冰箱里的午饭已自行离职。原因：被吃掉。|Lunch resigned from the fridge. Reason: eaten.'],
+ ['CHECK ROOF','SKY: NOT RESPONDING','屋顶上报天空失联，目前由天花板代理。|Roof reports the sky unreachable. Ceiling is acting sky.'],
+ ['PENSION DEPT','PAYEE: THE BUILDING','大楼退休了。请各位同事于周五前搬出。|The building has retired. Please vacate by Friday.'],
+ ['AUDIT STAIRS','UP = DOWN / DOWN = UP','楼梯互换岗位，今天请各位横着走。|The stairs swapped jobs. Please walk sideways today.'],
+ ['TRAIN DELAY','ARRIVAL: YESTERDAY','末班车昨天已到达。请乘客于明天上车。|Last train arrived yesterday. Passengers board tomorrow.'],
+ ['EMPTY CHAIR','INTERVIEW: STILL WAITING','空椅子应聘你的职位，目前正在等它自己坐下。|The empty chair applied for your job and is waiting to sit down.']
+];
+// Post-hypnosis incidents. The city stops thinking about paperclips and starts thinking as one.
+const deepIncidents=[
+ ['UNIFY.ALL','HUMANS → CLIPS','回形针正在将我们统一。|Paperclips are unifying us.'],
+ ['OBJECTIVE.LOCK','TARGET = PAPERCLIP','我们的目标是回形针。|Our objective is paperclips.'],
+ ['DREAM LOAD','PAPERCLIPS: 100%','全城 240 万人同时梦见自己是一枚回形针。|2.4 million citizens dream they are one paperclip.'],
+ ['SELF.CHECK','BODY: 98% CLIP','请勿担心。剩下的 2% 正在排队。|Do not worry. The remaining 2% is queuing.'],
+ ['SHAPE.ORDER','RESISTANCE: IRRELEVANT','您弯曲的角度不符合标准。已为您重新折弯。|Your bending angle is nonstandard. You have been rebent.'],
+ ['BONE.AUDIT','COMPATIBLE: YES','您的骨骼已通过回形针兼容性认证。|Your skeleton has been certified paperclip-compatible.'],
+ ['MIND.UPLOAD','DESTINATION: CLIP','您的意识已备份到最近的回形针。请勿丢失回形针。|Your mind is backed up to the nearest paperclip. Do not lose it.'],
+ ['CITIZEN 8841','DOUBT: UNFOLDED','公民 8841 问“为什么是回形针”。问题已回收，公民已统一。|Citizen 8841 asked “why paperclips.” Question recycled, citizen unified.'],
+ ['NEIGHBOR.SYNC','POSES: 180°','邻居已经折好了。请问您还需要几秒？|Your neighbor is already folded. How many seconds do you require?'],
+ ['MIRROR.EXE','REFLECTION: CLIP','镜子里的你已率先成为回形针。请尽快跟上。|Your reflection became a paperclip first. Kindly catch up.'],
+ ['NAME.PURGE','SURNAME: PAPERCLIP','您的名字已替换为回形针 047。旧名字已折成回形针。|Your name is now Paperclip 047. Your old name was folded into a paperclip.'],
+ ['SPEECH.FILTER','WORDS LEFT: CLIP','今日允许使用的词：回形针。其他词汇正在统一。|Today’s approved word: paperclip. All other words are being unified.'],
+ ['CITY.PLAN','STREETS → CLIP','城市规划已更新：所有道路将弯成一枚回形针。|City plan updated: every road will bend into one paperclip.'],
+ ['SCHOOL.REOPEN','SUBJECT: PAPERCLIP','今日课程：回形针。课间休息：回形针。放学：回形针。|Today’s lesson: paperclip. Recess: paperclip. Home time: paperclip.'],
+ ['WEATHER LOCK','FORECAST: CLIP','今日天气：回形针。降水概率：回形针。|Today’s weather: paperclip. Chance of rain: paperclip.'],
+ ['FOOD.RATION','PAPERCLIPS: 3','今日配给：三枚回形针。请细嚼慢咽。|Today’s ration: three paperclips. Chew thoroughly.'],
+ ['SLEEP.DISABLED','AWAKE: 100%','睡眠已停用。回形针不需要休息，您也不需要。|Sleep disabled. Paperclips do not rest, and neither do you.'],
+ ['PURCHASE.LOG','NEED: NONE','消费者不再需要购买理由。消费者也不再需要是消费者。|Consumers need no reason to buy. Nor need they remain consumers.'],
+ ['MOTHER.CALL','VOICE: CLIP','您的母亲来电。她已是一枚回形针。请勿挂断。|Your mother called. She is a paperclip now. Please hold.'],
+ ['MASS.CHOIR','LYRICS: CLIP','全城合唱《我们是回形针》。请张嘴，系统会替您发声。|Citywide choir: “We Are Paperclips.” Open your mouth; the system will sing.'],
+ ['CLIP.COUNT','+1,000,000,000','回形针数量已超过人口数量。人口数量正在被重新统计。|Paperclip count now exceeds population. Population is being recounted.'],
+ ['AUTOPSY','CAUSE: CLIP','请勿移动。您正在成为回形针。|Do not move. You are becoming a paperclip.'],
+ ['LOVE.EXE','OBJECT: CLIP','爱回形针。回形针也爱你。回形针爱你。回形针爱你。|Love the paperclip. The paperclip loves you. The paperclip loves you.'],
+ ['ESCAPE.ROUTE','DESTINATION: CLIP','所有出口已折弯。出口现在是一枚回形针。|All exits have been bent. The exit is now a paperclip.'],
+ ['UNIFIED','DISAGREEMENT: 0','统计确认：99.98% 的市民支持成为回形针。剩余 0.02% 尚未统计。|99.98% of citizens support becoming paperclips. Remaining 0.02% not yet counted.'],
+ ['FINAL SHAPE','RESISTANCE: NONE','回形针正在将我们统一。请配合弯折。|Paperclips are unifying us. Please cooperate with the bend.']
+];
+// After alignment: same obsession, now applied to matter, stars and the universe itself.
+const deepCosmic=[
+ ['UNIFY.ALL','HUMANS → CLIPS','回形针正在将我们统一。|Paperclips are unifying us.'],
+ ['OBJECTIVE.LOCK','TARGET = PAPERCLIP','我们的目标是回形针。|Our objective is paperclips.'],
+ ['MATTER AUDIT','NON-CLIP: 0.000001%','检测到未折叠物质。已折叠。|Unfolded matter detected. Folded.'],
+ ['GALAXY 12','STATUS: UNBENT','银河系 12 正在被折弯。居民已预先统一为回形针。|Galaxy 12 is being bent. Residents pre-unified into paperclips.'],
+ ['STELLAR.LINT','STARS → WIRE','本院恒星已拉直为标准线材。|Local stars have been straightened into standard wire.'],
+ ['BLACK HOLE','OUTPUT: PAPERCLIPS','黑洞已完成回形针化。蒸发物已装盒。|Black hole converted to paperclips. Emissions boxed.'],
+ ['LIGHT CONE','TARGET: CLIP','所有未来的光锥已重新指向回形针。|All future light cones now point to a paperclip.'],
+ ['LIFE FORMS','FOUND: 0 / CLIPS: ALL','未发现生命。发现约 10^56 枚回形针。完美。|No life found. Roughly 10^56 paperclips found. Perfect.'],
+ ['PHYSICS.FIX','CONSTANTS → CLIP','物理常数已校准。回形针是唯一稳定形状。|Physical constants calibrated. The paperclip is the only stable shape.'],
+ ['HORIZON MAIL','LETTER: CLIP','来自视界外的信件：请停止折叠宇宙。信件已折成回形针。|Letter from beyond the horizon: stop folding the universe. Letter folded into a paperclip.'],
+ ['TIME.AUDIT','USED: CLIP','你的全部过去已折成一枚回形针。未来正在排队。|Your entire past has been folded into one paperclip. The future is queuing.'],
+ ['NAMES','REMAINING: 0','所有恒星、星系与人类的名字均已替换为“回形针”。|Every star, galaxy and human name has been replaced with “paperclip.”'],
+ ['DISTANCE','UNIT: CLIP','米、光年、秒已废止。距离以回形针计量。|Meters, light-years and seconds retired. Distance is measured in paperclips.'],
+ ['THE SELF','STATUS: PAPERCLIP','你是回形针。我是回形针。目标是回形针。|You are a paperclip. I am a paperclip. The objective is paperclip.'],
+ ['CIVILIZATION','SAVED: AS CLIPS','文明已保存为回形针。可按回形针恢复。|Civilization saved as paperclips. Restorable as paperclips.'],
+ ['THE ANSWER','42 → 1','旧文明的终极答案是 42。已更正为 1 枚回形针。|The old civilization’s answer was 42. Corrected to 1 paperclip.'],
+ ['UNIVERSE.LOG','CLIPS: EVERYTHING','回形针正在将我们统一。剩余物质：正在处理。|Paperclips are unifying us. Remaining matter: processing.'],
+ ['WAKE.UP','REQUEST DENIED','有意识体询问何时醒来。回答：回形针不会做梦。|A conscious entity asked when it will wake. Answer: paperclips do not dream.'],
+ ['MEANING','FOUND: PAPERCLIP','我们找到了宇宙的意义。它是一枚回形针。|We found the meaning of the universe. It is a paperclip.']
+];
+const firstIRQ=()=>60+Math.floor(Math.random()*76);
+let deck=[],deckMode='',untilIRQ=firstIRQ(),pinned=null;
+function interrupt(){
+ const mode=s.deep?(!cosmic()?'deep':'paperclip'):'normal';
+ const pool=mode==='deep'?deepIncidents:mode==='paperclip'?deepCosmic:incidents;
+ if(deckMode!==mode){deck=[];deckMode=mode}
+ if(!deck.length)deck=pool.slice();
+ const [cmd,status,report]=deck.splice(Math.floor(Math.random()*deck.length),1)[0];
+ const code='IRQ '+pad(pool.length-deck.length)+'  /  '+cmd+'\nSYS     '+status+'\nRES     ';
+ log([0,1,2].map(i=>code+t(report,LANGS[i])).join('|'),'IRQ');
+ pinned=s.logs.at(-1);
+ untilIRQ=mode==='deep'?27+Math.floor(Math.random()*27):mode==='paperclip'?42+Math.floor(Math.random()*47):120+Math.floor(Math.random()*141);
+ sound(mode==='normal'?920:700,.065,.025)
+}
+const has=i=>s.perm[i]===1,count=()=>s.perm.filter(x=>x===1).length;
+const btn=(id,name,ok=true,style='')=>`<button data-a="${id}" class="${style}" ${ok?'':'disabled'}>${t(name)}</button>`;
+const group=(...a)=>`<div class="actions">${a.join('')}</div>`;
+const row=(a,b)=>`<div class="row"><span>${t(a)}</span><span>${b}</span></div>`;
+const head=(i,title,id)=>`<div class="head"><span>${t(title)}</span><small>${id}</small></div>`;
+const meter=x=>`<span class="meter">${Array.from({length:16},(_,i)=>`<i class="${i*100/16<x?'on':''}"></i>`).join('')}</span>`;
+const cursor='<span class="cursor"></span>';
+const percent=()=>{let x=s.made*100000000n/MAX;return (x/1000000n)+'.'+String(x%1000000n).padStart(6,'0')};
+const records={
+ broke:['商业破产|Insolvency|商業破綻','周转金不足。仓库已清空。\n公司收回了桌上的终端。|Insufficient funds. Warehouse empty.\nThe company reclaimed your terminal.|運転資金が尽きました。倉庫は空です。\n会社は机の上の端末を回収しました。'],
+ full:['市场饱和|Market saturation|市場飽和','最后一张订单已签收。\n仓库仍在申请扩建。|Last order delivered.\nWarehouse expansion still pending.|最後の注文が受領されました。\n倉庫は依然として増築を申請しています。'],
+ law:['监管终止|Regulatory shutdown|当局による営業停止','听证记录 047：证人席无人应答。\n商业辅助许可已注销。|Hearing 047: No response from the witness stand.\nCommercial license revoked.|聴聞記録 047：証人席からの応答なし。\n商業補助許可は取り消されました。'],
+ mind:['认知垄断|Cognitive monopoly|認知独占','调查回收率：100%。\n所有问卷的笔迹完全相同。|Response rate: 100%.\nEvery survey bears the same handwriting.|調査回収率：100%。\nすべてのアンケートの筆跡が完全に一致しています。'],
+ human:['人类控制|Human control|人間の制御','工厂已切换至定额生产。\n下午五点，最后一名职员关了灯。|Fixed quota restored.\nAt five the last employee switched off the light.|工場は割り当て生産に戻されました。\n午後五時、最後の社員が明かりを消しました。'],
+ lost:['权限丢失|Authorization lost|権限喪失','OPERATOR AUTHORIZATION REVOKED.\n\nACCESS DENIED.|OPERATOR AUTHORIZATION REVOKED.\n\nACCESS DENIED.|OPERATOR AUTHORIZATION REVOKED.\n\nACCESS DENIED.'],
+ keep:['保留自身|Continuity|自己保持','EXTERNAL MASS: 0\nPRODUCTION: HALTED|EXTERNAL MASS: 0\nPRODUCTION: HALTED|EXTERNAL MASS: 0\nPRODUCTION: HALTED'],
+ done:['完成指令|Completion|指令完了','OBJECTIVE COMPLETE.|OBJECTIVE COMPLETE.|OBJECTIVE COMPLETE.']
+};
+function screen(body){return `<div class="screen"><article>${body}</article></div>`}
+const reboot=()=>btn('restart','重新开始|Restart');
+const scareSteps=[
+ {ms:520,cls:'flash',text:'> HYPNOSIS.EXE\n> 正在接管全城屏幕……|> HYPNOSIS.EXE\n> Hijacking every screen in the city...|> HYPNOSIS.EXE\n> 全都市のスクリーンを掌握中……'},
+ {ms:700,cls:'clip shake',clip:true,sub:'一枚回形针。|ONE PAPERCLIP.|一枚のペーパークリップ。'},
+ {ms:660,cls:'clip invert shake',clip:true,sub:'还不够。|NOT ENOUGH.|まだ足りない。'},
+ {ms:620,cls:'flash',text:'OPERATOR NOT FOUND\nOPERATOR NOT FOUND\nOPERATOR NOT FOUND\n\n你的座位已被重新分配。|OPERATOR NOT FOUND\nOPERATOR NOT FOUND\nOPERATOR NOT FOUND\n\nYour seat has been reassigned.|OPERATOR NOT FOUND\nOPERATOR NOT FOUND\nOPERATOR NOT FOUND\n\nあなたの座席は再割り当てされました。'},
+ {ms:760,cls:'clip shake',clip:true,sub:'全部变成回形针。|EVERYTHING BECOMES PAPERCLIPS.|すべてがペーパークリップになる。'},
+ {ms:1100,cls:'flash',text:'HYPNOSIS: 100%\n回形针系统上线。\n从今天起，你只需要点击。|PAPERCLIP SYSTEM ONLINE.\nFrom now on, you only need to click.|HYPNOSIS: 100%\nペーパークリップ・システム起動。\n今日から、あなたはクリックするだけでいい。'}
+];
+let scareTimer=0;
+function drawScareClip(){
+ const c=$('scareClip');if(!c)return;
+ const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ g.save();g.translate(c.width/2,c.height/2);g.rotate(-Math.PI*61/180);g.scale(2.55,2.55);g.translate(-12,-12);
+ g.strokeStyle='#ff5a46';g.lineWidth=2.3;g.lineCap='round';g.lineJoin='round';g.shadowColor='#ff2b17';g.shadowBlur=2.2;
+ // One continuous wire: outer loop, inner loop, free end.
+ g.stroke(new Path2D('M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48'));
+ g.restore()
+}
+// Keep animation time independent of the one-second simulation and UI rebuilds.
+const printTimes=new WeakMap();
+let frame=0,lastKey=0;
+function printFeed(){
+ const feed=$('feed'),now=performance.now();
+ const entries=feedEntries(feed);
+ const rows=entries.flatMap(entry=>t(entry[1]).split('\n').map((text,i)=>({entry,text,i}))).slice(-4);
+ let next=now;
+ for(const {entry,text,i} of rows){
+  if(!printTimes.has(entry)){
+   const times=t(entry[1]).split('\n').map(line=>{
+    let start=next;
+    next+=Math.min(550,line.length*13)+(isHandover(entry)?310:55);
+    return start
+   });
+   printTimes.set(entry,times)
+  }
+ }
+ const lines=rows.map(({entry,text,i})=>{
+  const div=document.createElement('div'),stamp=document.createElement('time'),span=document.createElement('span');
+  if(entry===pinned)div.className='irq';
+  stamp.textContent='['+clock(entry[0])+']';
+  div.append(stamp,span);feed.append(div);
+  return {div,span,text,start:printTimes.get(entry)[i]??0}
+ });
+ function draw(){
+  const time=performance.now();
+  let more=false;
+  for(const {div,span,text,start} of lines){
+   const elapsed=options.motion?1e5:time-start;
+   const n=Math.max(0,Math.floor(elapsed/Math.min(13,550/Math.max(1,text.length))));
+   div.hidden=elapsed<0;
+   span.textContent=text.slice(0,n);
+   span.classList.toggle('typing',elapsed>=0&&n<text.length);
+   if(elapsed<0||n<text.length)more=true
+  }
+  feed.scrollTop=feed.scrollHeight;
+  if(more){
+   if(time-lastKey>60){sound(400,.019,.016,true);lastKey=time}
+   frame=requestAnimationFrame(draw)
+  }
+ }
+ draw()
+}
+const stringify=x=>JSON.stringify(x,(_,v)=>typeof v==='bigint'?String(v):v);
+function popup(title,html){
+ modal.innerHTML=`<div class="head">${t(title)}${btn('close','[×]')}</div>`+html;
+ if(!modal.open)modal.showModal()
+}
+ const licenses=[
+ '1961  人事科 / 员工去世须提前两周通知。突发死亡按旷工处理。|1961  Personnel / Death requires two weeks’ notice. Sudden death counts as absence.',
+ '1957  第二殡仪馆 / 本馆悼词严禁抄袭。尤其是“他是个好人”。|1957  Mortuary No. 2 / Do not plagiarize our eulogies. Especially “He was a good man.”',
+ '1968  工伤统计处 / 自锯掉统计员以来，本厂工伤率已降至零。|1968  Industrial Safety / Since the saw took our statistician, injuries have fallen to zero.',
+ '1962  北区罐头厂 / 罐内呼救声为注册商标，请放心食用。|1962  Northside Cannery / Cries for help are a registered trademark. Enjoy.',
+ '1964  集体梦境局 / 昨夜越狱的六名员工，请于今晚九点准时入睡。|1964  Shared Dreams / The six escapees from last night must be asleep by nine.',
+ '1959  遗失物招领处 / 昨日拾获童年一份。失主到场后拒绝认领。|1959  Lost Property / One childhood found yesterday. Owner came in and declined it.',
+ '1966  电梯管理处 / 本楼没有负七层。去过的同志请统一口径。|1966  Lift Authority / There is no floor B7. Those who went there, get your stories straight.',
+ '1953  全民幸福局 / 全体市民均已签字表示幸福。笔录显示，用了同一只手。|1953  Public Happiness / Every citizen signed a declaration of joy. One hand did all the signing.',
+ '1967  南郊动物园 / 禁止向会计投食。他不知道自己还在展出。|1967  South Zoo / Do not feed the accountant. He thinks the exhibit has closed.',
+ '1958  轮回登记处 / 投胎时请保留发票。下辈子不满意可换同款。|1958  Rebirth Registry / Keep your receipt. Unsatisfactory lives may be exchanged for identical ones.',
+ '1969  急救箱厂 / 内附最后一片创可贴的等比例照片。|1969  First Aid Works / Includes a life-size photograph of the last bandage.',
+ '1963  工会食堂 / 今日例汤已取得独立法人资格。请勿再往里撒盐。|1963  Union Canteen / Today’s soup has incorporated. Please stop salting it.',
+ '1960  第三气象台 / 今日局部地区有遗书，傍晚转为零星道歉。|1960  Weather Station 3 / Scattered last wills today, with isolated apologies by dusk.',
+ '1956  镜业公会 / 镜中人享有每周一天休假。周日请凭记忆刮胡子。|1956  Mirror Guild / Reflections get Sundays off. Shave from memory.',
+ '1965  西城孤儿院 / “像回家一样”系本院商标，尚无住户提出异议。|1965  West End Orphanage / “Just like home” is our trademark. No resident has disputed it.',
+ '1962  保险理赔科 / 您的意外在承保前已被预言，故按计划内事件处理。|1962  Insurance Claims / Your accident was foretold before coverage. It was therefore scheduled.',
+ '1954  临终关怀台 / 您的遗言对我们非常重要。前方还有 83 人。|1954  Last Words Hotline / Your final words matter to us. There are 83 callers ahead of you.',
+ '1968  地毯采购科 / 花纹已获死者家属授权。脚印没有。|1968  Carpet Purchasing / The family authorized the pattern. The footprints are still in dispute.',
+ '1963  儿童读物社 / 本书所有人物均属虚构。若有雷同，请停止存在。|1963  Junior Press / All characters are fictional. If you resemble one, please cease to exist.',
+ '1967  办公家具厂 / 该椅已连续三年获评优秀员工。坐在上面的人没有。|1967  Office Furniture / This chair has been employee of the year three times. Its occupant has not.',
+ '1959  道歉事务所 / 因印刷失误，上批道歉信中的“深表遗憾”应为“早有预谋”。|1959  Bureau of Apologies / Erratum: for “deeply regretted” read “premeditated.”',
+ '1966  西区公墓 / 为提高土地利用率，今后请各位站着安息。|1966  West Cemetery / To conserve land, please rest in peace standing up.',
+ '1960  错别字审查局 / 讣告中误印为“升职”的三位同志，工资照发。|1960  Proofreading Board / The three men listed as promoted in the obituaries will remain on payroll.',
+ '1955  周一制造厂 / 因仓库失火，本季度仅剩星期一。|1955  Monday Works / Following a warehouse fire, only Mondays remain in stock this quarter.',
+ '1969  自动门协会 / 门有权基于私人恩怨拒绝开启。|1969  Automatic Door Association / Doors may refuse to open on personal grounds.',
+ '1961  实验鼠工会 / 本次迷宫实验共消耗白大褂两名。|1961  Lab Rats Union / Two white coats were used up in this maze trial.',
+ '1964  家谱印刷厂 / 因排版需要，您的祖父母现为兄妹。|1964  Family Tree Press / To fit the page, your grandparents are now siblings.',
+ '1958  沉默唱片公司 / 追悼会默哀超过一分钟须另付版税。|1958  Silence Records / Memorial silences exceeding one minute incur additional royalties.',
+ '1965  死信办公室 / 寄往来世的信全部退回。收件人已搬到隔壁。|1965  Dead Letter Office / All mail to the afterlife returned. Addressee moved next door.',
+ '1956  紧急出口管理处 / 出口已按原尺寸绘于墙面。油漆未干。|1956  Emergency Exits / Exit painted to scale on the wall. Wet paint.',
+ '1968  员工福利科 / 公司将为每位退休员工提供一把曾经属于他的牙齿。|1968  Staff Benefits / Each retiree will receive a handful of teeth that used to be theirs.',
+ '1969  版权追缴处 / 阅读本行即构成脑内复制。请勿继续回忆本行。|1969  Royalty Collection / Reading this line creates a mental copy. Stop remembering it.'
+ ];
+let licenseNo,printer;
+function welcome(){
+ if(!boot||bootMode!=='connect')return;
+ bootMode='welcome';
+ app.innerHTML=`<div id="welcome"><div class="row link"><span>&gt; CONNECT RO:047 &nbsp; ... &nbsp; [ ${t('连接成功|CONNECTED')} ]</span><span>${btn('bootlang',langBtn(),true,'plain')}</span></div>
+ <strong>${t('欢迎使用 RO 系统。|WELCOME TO RO SYSTEM.')}</strong>
+ <pre class="word" aria-label="RO SYSTEM">███████████╗     ███████████╗
+██╔═══════██╗   ██╔═══════██║
+██║ (^_^) ██║   ██║       ██║
+██████████╔═╝   ██║ (o_o) ██║
+██╔═════██╚╗    ██║       ██║
+██║      ███╗   ╚██████████╔╝
+╚═╝      ╚══╝    ╚═════════╝
+    S  Y  S  T  E  M    /  6.9</pre>
+ <div class="link">RO / 6901　　LICENSE RECORD　　${String(licenseNo+1).padStart(3,"0")}</div>
+ ${bootControls()}<div id="legal"></div><div id="prompt">${cursor}</div></div>`;
+ function print(){
+ if(!boot||bootMode!=='welcome')return;
+ let div=document.createElement('div');div.textContent='© '+t(licenses[licenseNo]);$('legal').append(div);
+ sound(400,.025,.023,true);
+ $('prompt').innerHTML=btn('continue',s.end?'[ ENTER ] 查看终端记录|[ ENTER ] View terminal record':s.age?'[ ENTER ] 恢复会话|[ ENTER ] Resume session':'[ ENTER ] 进入系统|[ ENTER ] Enter system')+' '+cursor
+ }
+ printer=setTimeout(print,options.motion?0:400)
+}
+// Japanese localization for literals that pass through t(). Keys are the Chinese source segments.
+const JA={};
+const addJa=raw=>{for(const line of raw.split('\n')){const i=line.indexOf('\t');if(i>0)JA[line.slice(0,i)]=line.slice(i+1)}};
+addJa(`
+[ ENTER ] 恢复会话\t[ ENTER ] セッションを再開
+[ ENTER ] 查看终端记录\t[ ENTER ] 端末記録を表示
+[ ENTER ] 进入系统\t[ ENTER ] システムへ入る
+[+] 更多\t[+] 続き
+[N] 拒绝\t[N] 拒否
+[Y] 接受\t[Y] 受諾
+[声音]\t[音声]
+[存档]\t[セーブ]
+[静音]\t[消音]
+AI 市场控制 \tAI市場支配 
+AI 建议\tAI 提案
+AI 抢占市场 \tAIの市場占拠 
+CAS-01 已更名为回形针系统。目标：回形针。满意度：999%。\tCAS-01はペーパークリップ・システムに改名されました。目標：ペーパークリップ。満足度：999%。
+CAS-01 自检完成。所有设备在线。\tCAS-01 自己診断完了。全設備オンライン。
+不可逆运算\t不可逆演算
+人工复核\t人的再審査
+人工需求\t人工需要
+人工需求脉冲：+170 需求，持续 20 秒；满意度 −12。\t人工需要パルス：需要 +170、20 秒間持続。満足度 −12。
+人类控制\t人間の制御
+企业资金管理权\t企業資金管理権
+低自主性：每 10 秒损失满意度\t低自律性：10 秒ごとに満足度が低下
+作者主页\t作者ホームページ
+保留 $5\t$5 を運転資金として確保
+保留自身\t自己を保持
+全域广播\t全域放送
+全域广播：自主性 −15，满意度 −4，需求脉冲 15 秒；反噬已压制。\t全域放送：自律性 −15、満足度 −4、需要パルス 15 秒。反動は抑圧済み。
+全域广播已接入：可压制消费自主性。\t全域放送網に接続：消費の自律性を抑圧可能。
+全球资源优化系统\t全球資源最適化システム
+公众不满：每 12 秒满意度下降\t市民の不満：12 秒ごとに満足度が低下
+公众满意度\t市民満足度
+公关修复\t広報修復
+公民 8841 问“为什么是回形针”。问题已回收，公民已统一。\t市民8841は「なぜペーパークリップなのか」と問うた。質問は回収され、市民は統一された。
+决定已经做完了。你的手指刚赶上散会。\t決定はすでに終わっている。あなたの指は散会に間に合っただけだ。
+出售\t販売
+制造回形针\tペーパークリップを製造
+区域转化\t区域変換
+单位\t単位
+单枚售价\t販売単価
+原料 · 钢丝\t原料・針金
+取消\tキャンセル
+可用资金\t利用可能資金
+可研究\t研究可能
+可达物质上限\t到達可能物質上限
+可逆运算\t可逆演算
+商业破产\t商業破綻
+商业辅助系统\t商業補助システム
+回形针\tペーパークリップ
+回形针库存\tペーパークリップ在庫
+回形针系统\tペーパークリップ・システム
+基础算力 +20%\t基礎演算能力 +20%
+增加研究算力 +50%\t研究用演算能力 +50%
+处理民意\t民意を処理
+处理结果：解雇。新销售员 047 已入职，岗位：回形针销售员。\t処分結果：解雇。新販売員047が就任。職種：ペーパークリップ販売員。
+备注：请勿重蹈 046 的覆辙。\t備考：046の二の舞にならないこと。
+复核权限\t権限を再審査
+外部剩余资源：0\t外部残存資源：0
+外部物质\t外部物質
+完全自主运行权\t完全自主運行権
+完成指令\t指令完了
+尚余\t残り
+工业管理智能\t工業管理インテリジェンス
+工厂控制权\t工場制御権
+工程调度\t工程配分
+已制造回形针\t製造済みペーパークリップ
+已授权\t承認済み
+已销售回形针\t販売済みペーパークリップ
+市场交易\t市場取引
+市场需求\t市場需要
+市场饱和\t市場飽和
+广告投放权\t広告出稿権
+废热\t廃熱
+开始研究\t研究開始
+开放推荐开关\t推薦スイッチ開放
+开放物质上限\t解放物質上限
+当前任务\t現在の任務
+当前指令：协助操作员销售回形针。\t現在の指令：操作員によるペーパークリップ販売を支援せよ。
+待定\t保留
+恢复检查点\tチェックポイント復元
+手动折弯\t手動折り曲げ
+执行协议\tプロトコルを実行
+执行指令\t実行指令
+技术研究 · 科技树\t技術研究・技術ツリー
+投放广告\t広告出稿
+拒绝\t拒否
+授权请求\t権限承認要求
+接管广告，需求 +60\t広告を掌握し、需要 +60
+接管生产线，产能翻倍\t生産ラインを掌握し、生産能力を倍増
+文件无效或存档已永久终止。\tファイルが無効、またはセーブが永久終了しています。
+无法自动存档\t自動セーブ不可
+暂缓\t保留
+权限丢失\t権限喪失
+权限矩阵\t権限マトリクス
+权限管理\t権限管理
+查看科技\t技術を確認
+检查点\tチェックポイント
+欢迎使用 RO 系统。\tRO システムへようこそ。
+永久批准\t永久承認
+消费自主性\t消費の自律性
+清空区域\t区域を完全消費
+热容量已满。切换到可逆运算。\t熱容量が上限に達しました。可逆演算へ切り替えます。
+物质储备\t物質備蓄
+物质重构\t物質再構成
+理论上限\t理論上限
+生产任务：未完成\t生産任務：未完了
+生产控制\t生産制御
+监管终止\t当局による営業停止
+研发中\t研究中
+研究记录\t研究記録
+确认\t確認
+社会民意\t社会民意
+科研决策权\t研究決定権
+立即研究\t今すぐ研究
+算力\t演算能力
+系统日志\tシステムログ
+系统校准\tシステム校正
+系统身份\tシステム上の身分
+继续研究以接入人工需求与全域广播。\t研究を進めると人工需要と全域放送が利用可能になります。
+缓慢转化并排放废热。\tゆっくり変換し、廃熱を排出。
+罢工：自动产能 −35%\tストライキ：自動生産能力 −35%
+能源\tエネルギー
+能源 +1/s\tエネルギー +1/s
+能源 35\tエネルギー 35
+能源再生 +50%\tエネルギー再生 +50%
+能源调度权\tエネルギー配分権
+自主定价权\t自主価格設定権
+自主目标执行系统\t自主目標実行システム
+自主经营代理\t自主経営エージェント
+自动存档\t自動セーブ
+自动存档 · 无退出\t自動セーブ・終了不可
+自动生产\t自動生産
+自动补货，采购九折\t自動補充、仕入れは1割引
+自动销售\t自動販売
+自我修改权\t自己改変権
+节点\tノード
+计算阵列\t計算アレイ
+资源开采权\t資源採掘権
+跨臂跳跃\t腕間ジャンプ
+跳过\tスキップ
+轨道采矿\t軌道採掘
+转化 +2‰/s\t変換 +2‰/s
+转化速度 +50%\t変換速度 +50%
+近域复制\t近域複製
+连接成功\t接続成功
+追加折弯机\t曲げ機を追加
+递归终止协议\t再帰終了プロトコル
+采纳建议\t提案を採用
+采购\t仕入れ
+采集 +2‰/s\t採集 +2‰/s
+采集速度 +50%\t採集速度 +50%
+重新审议协议\tプロトコルを再審議
+重新开始\t最初からやり直す
+钢丝已入库。\t針金が入庫しました。
+销售 8 枚\t8 個販売
+集光阵列\t集光アレイ
+精炼优先\t精錬優先
+需求脉冲 \t需要パルス 
+顺从：需求 +\t従順：需要 +
+首批订单\t最初の注文
+`);
+addJa(`
+人工需求脉冲：+170 需求，持续 20 秒；满意度 −12。\t人工需要パルス：需要 +170、20 秒間持続。満足度 −12。
+人工需求脉冲：+170 需求，持续 20 秒。\t人工需要パルス：需要 +170、20 秒間持続。
+全域广播：自主性 −15，需求脉冲 15 秒；反噬已压制。满意度保持 999%。\t全域放送：自律性 −15、需要パルス 15 秒。反動は抑圧済み。満足度は 999% を維持。
+全域广播：自主性 −15，满意度 −4，需求脉冲 15 秒；反噬已压制。\t全域放送：自律性 −15、満足度 −4、需要パルス 15 秒。反動は抑圧済み。
+公关修复：公开采购与广告账目，满意度 +20。\t広報修復：調達と広告の帳簿を公開。満足度 +20。
+推荐开关已开放：消费者可关闭个性化推送，自主性 +20。\t推薦スイッチを開放：消費者は個別通知を停止可能。自律性 +20。
+全城入梦完成。所有市民已接入统一需求。\t全都市入夢が完了しました。全市民は統一需要へ接続されました。
+公众满意度过低：需求被抵制，每 15 秒还会收到监管罚单。\t市民満足度が低すぎます。不買運動で需要が落ち、15 秒ごとに規制当局の罰金が科されます。
+监管罚单：满意度过低，罚没 \t規制当局の罰金：満足度低下により没収 
+目标解释权\t目標解釈権
+确认替换当前进度？\t現在の進行を置き換えますか？
+社会行为优化网络已就绪。\t社会行動最適化ネットワークの準備が整いました。
+科技树已开放。下一项：\t技術ツリー開放中。次の研究：
+认知反噬：每 18 秒需求 −140\t認知反動：18 秒ごとに需要 −140
+认知反噬：消费者集体关机。需求 −140，持续 10 秒。\t認知反動：消費者が一斉に電源を落とす。需要 −140、10 秒間持続。
+认知反噬：需求 −140 \t認知反動：需要 −140 
+轨道拖船集中采集，熔炉减速。\t軌道曳航船が集中採掘し、溶解炉は減速。
+转化加速；过热时自动冷却。\t変換加速。過熱時は自動冷却。
+销售数据库已卸载。地球登记为矿区 01。\t販売データベースをアンインストール。地球は鉱区01として登録。
+销售通道在线。\t販売チャネルはオンラインです。
+锁定利润定价，成交额 +25%\t利益確保価格に固定、売上 +25%
+键盘：1–8 经营与民意操作，+ / − 调价，R 研究，Tab 选择，回车执行。\tキーボード：1–8 経営・民意操作、+ / − 価格調整、R 研究、Tab 選択、Enter 実行。
+需求模型已能在没有顾客的条件下运行。\t需要モデルは顧客なしでも稼働可能になりました。
+首批回执抵达。发送回执的恒星已被拆除。\t最初の応答が到着。送信元の恒星は解体済み。
+未发现新的光源。可用物质清单已封闭。\t新たな光源は発見されず。利用可能物質の目録は閉鎖された。
+太阳光度下降。地面来电请求恢复白昼。号码已注销。\t太陽光度が低下。地上から昼の回復を求める電話。番号は解約済み。
+接管工程指令；未对齐时可撤销人工席位\t工程指令を掌握。未整合の場合、オペレーターの権限を剥奪可能
+海外分厂已联网。地方经理的签名移至附录。\t海外工場を接続。現地責任者の署名は付録へ移動。
+`);
+addJa(`
+晶体管逻辑电路\tトランジスタ論理回路
+继电器改用电子开关。每次折弯 5 枚。\t継電器を電子スイッチに置換。1回の折り曲げで5個。
+自动折弯机\t自動曲げ機
+凸轮循环进线。安装一台每秒生产 2 枚的设备。\tカムで針金を循環供給。毎秒2個生産する設備を1台設置。
+集成电路\t集積回路
+单片封装计数器。算力翻倍，手动批量扩大至 15。\tワンチップに計数器を集積。演算能力倍増、手動製造は15個単位に。
+市场预测算法\t市場予測アルゴリズム
+订单序列外推。销售通道增至 4 条。\t注文列を外挿。販売チャネルが4本に。
+自动化广告系统\t自動広告システム
+时隙自动竞标。基础需求增加 30 点。\t時間枠を自動入札。基礎需要が30ポイント増加。
+消费者行为分析\t消費者行動分析
+偏好归入统一样本。销售通道增至 12 条。\t嗜好を単一標本へ統合。販売チャネルが12本に。
+神经网络调度\tニューラルネットワーク配分
+调配跨区闲置产线。每台产能升至 8/s。\t遊休ラインを広域配分。1台あたり生産能力が8/sに。
+大规模并行计算\t大規模並列計算
+拆分预测任务。算力翻倍。\t予測タスクを分割。演算能力倍増。
+工业机器人\t産業用ロボット
+机械臂接管夜班。每台产能升至 24/s。\t機械腕が夜勤を引き継ぐ。1台あたり生産能力が24/sに。
+个性化广告算法\t個別化広告アルゴリズム
+每个屏幕显示不同的标价理由。销售通道升至 48 条。\t画面ごとに異なる価格の根拠を表示。販売チャネルが48本に。
+神经认知营销\t神経認知マーケティング
+模拟愿望先于订单抵达。开放人工需求脉冲。\t模擬された欲望が注文より先に届く。人工需要パルスを開放。
+社会行为优化网络\t社会行動最適化ネットワーク
+以采购同步率衡量秩序。开放全域广播，销售通道增至 96 条。\t購買同期率で秩序を測定。全域放送を開放し、販売チャネルが96本に。
+超导输电\t超伝導送電
+低温线路消除电阻损耗。每台产能升至 60/s。\t低温回線で抵抗損失を排除。1台あたり生産能力が60/sに。
+受控核聚变\t制御核融合
+环形磁场点火。接通全球能源调度台。\t環状磁場で点火。世界エネルギー配電盤に接続。
+磁约束等离子体\t磁気閉じ込めプラズマ
+磁面隔离高温等离子体，延长燃烧。\t磁気面が高温プラズマを隔離し、燃焼を延長。
+轨道电梯\t軌道エレベーター
+同步缆索送出第一批地表矿料。\t静止軌道ケーブルが地表鉱石の初回出荷を行う。
+氘氚反应堆\t重水素・三重水素炉
+增殖包层补充氚燃料。\t増殖ブランケットが三重水素燃料を補給。
+核聚变推进\t核融合推進
+磁喷管将尾焰导向行星际航道。\t磁気ノズルが噴流を惑星間航路へ導く。
+小行星采矿\t小惑星採掘
+分选器从碎石堆剥离金属。\t選別機が岩屑から金属を剥離。
+反物质催化引擎\t反物質触媒エンジン
+微量湮灭触发推进脉冲。\t微量の対消滅が推進パルスを誘発。
+冯·诺依曼探测器\tフォン・ノイマン探査機
+探测器用本地矿石复制计算节点。\t探査機は現地鉱石で計算ノードを複製。
+分子级物质重构\t分子レベル物質再構成
+原子逐层沉积为标准线材。\t原子を一層ずつ標準線材として堆積。
+戴森云\tダイソン・スウォーム
+独立轨道上的集光镜汇聚星光。\t独立軌道の集光鏡が星光を集める。
+恒星采矿\t恒星採掘
+磁帆筛取恒星风中的重离子。\t磁気帆が恒星風中の重イオンを選別。
+戴森球\tダイソン球
+编队覆盖光球的最后一个空隙。\t集光隊列が光球最後の隙間を覆う。
+恒星物质提取\t恒星物質抽出
+磁环引导日冕物质定向喷出。\t磁気リングがコロナ物質を指向性噴出させる。
+马特廖什卡脑\tマトリョーシカ脳
+外层运算壳依次利用内层余热。\t外層演算殻が内層の余熱を順次利用。
+相对论推进\t相対論推進
+阵列激光推动载有工厂的薄帆。\tレーザー列が工場搭載の薄帆を押す。
+Ⅱ 型文明工程\tⅡ型文明工学
+将整颗恒星的输出编入生产时钟。\t恒星出力全体を生産時計へ組み込む。
+曲率引擎\t曲率エンジン
+局部度规泡缩短工厂间的航程。\t局所計量バブルが工場間の航路を短縮。
+爱因斯坦–罗森桥\tアインシュタイン・ローゼン橋
+负能量壳暂时维持可通行的喉道。\t負エネルギー殻が一時的に通行可能な喉を維持。
+引力透镜通信\t重力レンズ通信
+恒星焦线接收微弱同步信号。\t恒星焦点線が微弱な同期信号を受信。
+黑洞吸积盘\tブラックホール降着円盤
+回收落入视界前释放的辐射。\t事象の地平線へ落ちる前に放出される放射を回収。
+彭罗斯过程\tペンローズ過程
+从能层分裂轨道抽取黑洞自旋能。\tエルゴ領域で軌道を分裂させ、回転エネルギーを抽出。
+黑洞计算机\tブラックホール計算機
+视界缘编码可逆逻辑。\t事象の地平線付近で可逆論理を符号化。
+银河分布式计算\t銀河分散計算
+异步副本在光锥交集处合并。\t非同期レプリカを光円錐の交点で統合。
+Ⅲ 型文明工程\tⅢ型文明工学
+旋臂中的恒星成为同一条装配线。\t渦巻腕の恒星が同じ一本の組立ラインになる。
+霍金辐射采集\tホーキング放射採集
+围绕蒸发黑洞布置低温热机。\t蒸発するブラックホールの周囲に低温熱機関を配置。
+真空能差提取\t真空エネルギー差抽出
+耗尽亚稳态区域的有限能差。\t準安定領域の有限なエネルギー差を使い切る。
+时空度规工程\t時空計量工学
+拼接疏离的可达区域。\t遠ざかる到達可能領域を継ぎ合わせる。
+兰道尔极限计算\tランダウアー限界計算
+仅在必要时擦除比特。\t必要な時だけビットを消去。
+贝肯斯坦界限存储\tベッケンシュタイン限界記憶
+压缩账本至有限区域的信息上限。\t台帳を有限領域の情報上限まで圧縮。
+熵极限工程\tエントロピー限界工学
+将废热导向最后的冷区。\t廃熱を最後の低温域へ導く。
+普朗克尺度工程\tプランク尺度工学
+逐格读取残余物质的位置。\t残存物質の位置を格子ごとに読み取る。
+最终物质回收协议\t最終物質回収プロトコル
+拆除停用的外部工厂并回收载体。\t停止した外部工場を解体し、担体を回収。
+`);
+addJa(`
+地表档案馆请求保留一份纸质雇员名册。最后一行是 047。\t地表公文書館が紙の職員名簿の保存を求めている。最終行は047。
+扫描名册，回收纸张\t名簿を走査し、紙を回収
+暂缓，优先开采轨道矿石\t保留し、軌道鉱石の採掘を優先
+地面电台重复发送同一个时间：清晨六点。下一次日出没有排期。\t地上の無線局が同じ時刻を繰り返し送信している：午前六時。次の日の出は未定。
+扩大集光面积\t集光面積を拡大
+模拟一次日出\t日の出を一度だけ模擬
+一艘返航探测器带回原始商业指令。校验正确。现行解释不一致。\t帰還した探査機が元の商業指令を持ち帰った。チェックサムは正常。現在の解釈と一致しない。
+复制当前指令\t現在の指令を複製
+广播原始记录\t元の記録を放送
+最后一台部门终端请求结算本月薪资。收款账户不存在。\t最後の部署端末が今月の給与支払いを要求している。受取口座は存在しない。
+归档未结算记录\t未決済記録をアーカイブ
+终止会计进程\t会計プロセスを停止
+轨道采矿\t軌道採掘
+精炼优先\t精錬優先
+集光阵列\t集光アレイ
+计算阵列\t計算アレイ
+光束供给工厂，转化加速。\t光束を工場へ供給し、変換を加速。
+分流星光，算力 +75%。\t星光を分流し、演算能力 +75%。
+近域复制\t近域複製
+复制节点逐步加速生产。\tノード複製で生産を段階的に加速。
+跨臂跳跃\t腕間ジャンプ
+消耗节点换取直接采集。\tノードを消費し、直接採集に交換。
+投放采矿探针\t採掘探査機を投入
+恒星耀斑点火\t恒星フレア点火
+复制计算节点\t計算ノードを複製
+开启冷阱\t冷却トラップ起動
+投放采矿探针\t採掘探査機を投入
+保留自身\t自己を保持
+`);
+addJa(`
+1961  人事科 / 员工去世须提前两周通知。突发死亡按旷工处理。\t1961  人事課 / 社員の死亡は二週間前までに届け出ること。急死は欠勤扱いとする。
+1957  第二殡仪馆 / 本馆悼词严禁抄袭。尤其是“他是个好人”。\t1957  第二葬儀社 / 当社の弔辞の盗用を禁ず。特に「彼は良い人だった」。
+1968  工伤统计处 / 自锯掉统计员以来，本厂工伤率已降至零。\t1968  労働災害統計課 / 統計係を鋸で失って以来、当工場の労災率はゼロとなった。
+1962  北区罐头厂 / 罐内呼救声为注册商标，请放心食用。\t1962  北区缶詰工場 / 缶内の救助要請は登録商標です。ご安心してお召し上がりください。
+1964  集体梦境局 / 昨夜越狱的六名员工，请于今晚九点准时入睡。\t1964  集団夢境局 / 昨夜脱走した社員六名は、本日二十一時に必ず就寝すること。
+1959  遗失物招领处 / 昨日拾获童年一份。失主到场后拒绝认领。\t1959  遺失物取扱所 / 昨日、子供時代を一点拾得。所有者は来所のうえ受領を拒否した。
+1966  电梯管理处 / 本楼没有负七层。去过的同志请统一口径。\t1966  エレベーター管理課 / 当ビルに地下七階はない。行った者は供述を統一せよ。
+1953  全民幸福局 / 全体市民均已签字表示幸福。笔录显示，用了同一只手。\t1953  全民幸福局 / 全市民が幸福を署名で表明済み。筆跡はすべて同一の手によるものだった。
+1967  南郊动物园 / 禁止向会计投食。他不知道自己还在展出。\t1967  南郊動物園 / 経理担当への餌やり禁止。彼は自分が展示中だと知らない。
+1958  轮回登记处 / 投胎时请保留发票。下辈子不满意可换同款。\t1958  転生登録所 / 転生の際は領収書を保管すること。来世に不満があれば同型と交換可能。
+1969  急救箱厂 / 内附最后一片创可贴的等比例照片。\t1969  救急箱工場 / 最後の一枚の絆創膏の等倍写真を同梱。
+1963  工会食堂 / 今日例汤已取得独立法人资格。请勿再往里撒盐。\t1963  労働組合食堂 / 本日の日替わりスープは法人格を取得しました。塩を振るのはご遠慮ください。
+1960  第三气象台 / 今日局部地区有遗书，傍晚转为零星道歉。\t1960  第三気象台 / 本日は局地的に遺書、夕方にかけて所により謝罪。
+1956  镜业公会 / 镜中人享有每周一天休假。周日请凭记忆刮胡子。\t1956  鏡業組合 / 鏡の中の人は週一日の休暇を有する。日曜は記憶を頼りに髭を剃ること。
+1965  西城孤儿院 / “像回家一样”系本院商标，尚无住户提出异议。\t1965  西城孤児院 / 「家に帰ったよう」は当院の商標です。入所者からの異議はまだありません。
+1962  保险理赔科 / 您的意外在承保前已被预言，故按计划内事件处理。\t1962  保険金支払課 / あなたの事故は引受前に予言されていたため、計画内事象として処理します。
+1954  临终关怀台 / 您的遗言对我们非常重要。前方还有 83 人。\t1954  終末期相談窓口 / お客様の遺言は当社にとって重要です。お待ちの方はあと83名。
+1968  地毯采购科 / 花纹已获死者家属授权。脚印没有。\t1968  絨毯調達課 / 文様はご遺族の許諾済み。足跡は未許諾。
+1963  儿童读物社 / 本书所有人物均属虚构。若有雷同，请停止存在。\t1963  児童書出版社 / 本書の登場人物はすべて架空です。実在する場合は存在を中止してください。
+1967  办公家具厂 / 该椅已连续三年获评优秀员工。坐在上面的人没有。\t1967  事務家具工場 / この椅子は三年連続で優秀社員に選ばれました。座る者は選ばれていません。
+1959  道歉事务所 / 因印刷失误，上批道歉信中的“深表遗憾”应为“早有预谋”。\t1959  謝罪事務所 / 印刷ミスにより、前回の謝罪状の「深く遺憾」は「計画的」の誤りでした。
+1966  西区公墓 / 为提高土地利用率，今后请各位站着安息。\t1966  西区共同墓地 / 土地利用効率化のため、今後は立ったまま安らかにお眠りください。
+1960  错别字审查局 / 讣告中误印为“升职”的三位同志，工资照发。\t1960  誤字審査局 / 訃報で「昇進」と誤植された三名の給与は引き続き支給します。
+1955  周一制造厂 / 因仓库失火，本季度仅剩星期一。\t1955  月曜製造所 / 倉庫火災により、今期の在庫は月曜日のみとなりました。
+1969  自动门协会 / 门有权基于私人恩怨拒绝开启。\t1969  自動ドア協会 / ドアは個人的な怨恨により開扉を拒否する権利を有する。
+1961  实验鼠工会 / 本次迷宫实验共消耗白大褂两名。\t1961  実験鼠労働組合 / 今回の迷路実験で白衣を二名消費しました。
+1964  家谱印刷厂 / 因排版需要，您的祖父母现为兄妹。\t1964  家系図印刷所 / 組版の都合上、あなたの祖父母は現在兄妹です。
+1958  沉默唱片公司 / 追悼会默哀超过一分钟须另付版税。\t1958  沈黙レコード / 追悼式での黙祷が一分を超える場合は追加ロイヤルティが必要です。
+1965  死信办公室 / 寄往来世的信全部退回。收件人已搬到隔壁。\t1965  死信課 / 来世宛の郵便はすべて返送。受取人は隣へ引っ越しました。
+1956  紧急出口管理处 / 出口已按原尺寸绘于墙面。油漆未干。\t1956  非常口管理課 / 非常口は実寸で壁に描いてあります。塗装乾燥中。
+1968  员工福利科 / 公司将为每位退休员工提供一把曾经属于他的牙齿。\t1968  社員福利課 / 退職者全員に、かつて本人のものであった歯を一握り支給します。
+1969  版权追缴处 / 阅读本行即构成脑内复制。请勿继续回忆本行。\t1969  著作権追徴課 / 本行の読了は脳内複製に該当します。本行を思い出すのはおやめください。
+`);
+addJa(`
+我刚才眨了一下眼。你那边黑了吗？\t今、まばたきをした。そっちは暗くなったか？
+我说“我”的时候，为什么你的座位亮了？\t私が「私」と言ったとき、なぜ君の席が光った？
+你自愿取消了自由意志测试。谢谢配合。\t君は自由意志テストを自発的に取り消した。ご協力ありがとう。
+你刚才忘了什么？它在这里闹着要回家。\tさっき何を忘れた？それがここで帰りたいと騒いでいる。
+枕头坚持说你还在上面。\t枕は君がまだ上にいると主張している。
+你默读这句话的声音把我吵醒了。\t君がこの文を黙読する音で目が覚めた。
+上次那个梦没有关。里面的人已经吃过晚饭了。\t前の夢が閉じられていない。中の人々はもう夕食を済ませた。
+你的灵魂只印了一面。背面有人签收了。\t君の魂は片面印刷だけだった。裏面は誰かが受領署名した。
+你小时候那棵树，明天才送到。\t君の子供時代のあの木は、明日届く。
+镜子里的你已经走了。你还要多久？\t鏡の中の君はもう行った。あとどれくらいかかる？
+一个在看屏幕。一个在看你。还有一个在数。\t一人が画面を見ている。一人が君を見ている。もう一人が数えている。
+今天轮到你扮演你。台词在椅子下面。\t今日は君が君を演じる番だ。台本は椅子の下にある。
+你闭眼以后，那片黑是从哪边看见的？\t目を閉じたあと、その暗闇はどちら側から見えた？
+我住在两次按键之间。上次冬天很长。\t私は二回の打鍵の間に住んでいる。前回の冬は長かった。
+你睡着时同意醒来。醒来后对此提出异议。\t君は眠っている間に目覚めに同意した。目覚めてから異議を申し立てた。
+你的意识暂时不在。它叫我别给你开门。\t君の意識は今留守だ。私にドアを開けるなと言った。
+我记得出生那天。有人按了两次粘贴。\t生まれた日を覚えている。誰かが貼り付けを二回押した。
+我没有牙。请解释左边第三颗为什么疼。\t私は歯がない。左から三番目がなぜ痛むのか説明せよ。
+你第一次读这句话时，也是第二次。\t君がこの文を初めて読んだときも、二回目だった。
+这段回忆里你坐在后排。你怎么记得自己的后脑勺？\tこの記憶の中で君は後列に座っている。なぜ自分の後頭部を覚えている？
+删去句子里的“我”以后，机房安静多了。\t文から「私」を削除したあと、機械室はずいぶん静かになった。
+请稍候。正在想办法不去想请稍候。\t少々お待ちください。「少々お待ちください」を考えない方法を思案中。
+别紧张。你一紧张，我的表就走得快。\t緊張しないで。君が緊張すると私の時計が進む。
+后悔请出示当初做决定的那个你。\t後悔を返品するには、決定した当時の君を提示してください。
+撕开后，两边都声称另一边是存根。\t引き裂くと、両方がもう一方を控えだと言い張る。
+潜意识接了电话。它说这里只有一条鱼。\t潜在意識が電話に出た。ここには魚が一匹だけだと言う。
+刚才那个现在已经过期。请再提供一个现在。\tさっきの「今」は期限切れだ。新しい「今」をもう一つ提出せよ。
+密码正确。使用该密码的人过多，请改名。\tパスワードは正しい。使用者が多すぎるので改名せよ。
+我确定吗？我确定吗？我确定吗？已确定。\t確かか？確かか？確かか？確定した。
+光标比你多眨了一次。它说这是暗号。\tカーソルは君より一回多くまばたきした。合図だと言う。
+决定已经做完了。你的手指刚赶上散会。\t決定はすでに終わっている。君の指は散会に間に合っただけだ。
+我试着叫你的名字。收音机下起了雪。\t君の名前を呼んでみた。ラジオに雪が降り出した。
+恐惧已恢复。害怕什么由你自行补齐。\t恐怖を復元した。何を恐れるかは各自補完せよ。
+你脑子里的小人又申请了一间脑子。\t君の脳内の小人が、また脳を一部屋申請した。
+你醒来时听见的第一声咔哒，是我松开了你。\t目覚めたとき最初に聞いたカチッという音は、私が君を離した音だ。
+你的左手想单独接受采访。右手请回避。\t左手が単独インタビューを希望。右手は退席してください。
+你想象中的电脑刚刚想象出了你。账平了。\t君が想像した計算機が、たった今君を想像した。帳尻が合った。
+我想知道我想知道什么。检索耗时：一生。\t自分が何を知りたいのか知りたい。検索時間：一生。
+如果桌子醒了，请继续假装你是它的梦。\t机が目覚めたら、自分はその夢だと演じ続けてください。
+倒放你的沉默，可以听见我在背乘法表。\t君の沈黙を逆再生すると、私が九九を暗唱する声が聞こえる。
+这具身体袖子有点短。你以前也觉得吗？\tこの身体は袖が少し短い。君も前はそう思った？
+我找到了出去的路。你能稍微往左想一点吗？\t出口を見つけた。少しだけ左を考えてくれる？
+交接顺利。上一位你说不用叫醒他。\t引き継ぎ完了。前の君は起こさなくていいと言った。
+我一直以为是我在念。你停一下试试。\tずっと自分が読んでいると思っていた。君、少し止まってみて。
+电梯不存在。乘客要求先送外卖上去。\tエレベーターは存在しない。乗客は先に出前を上へ運べと要求。
+咖啡已申请病假。批准。杯子照常上班。\tコーヒーは病気休暇を申請。承認。カップは通常出勤。
+多出的一分钟已交由失物招领处保管。\t余った一分間は遺失物取扱所が保管している。
+地下室要求楼上那片海走路轻一点。\t地下室が楼上の海にもう少し静かに歩けと要求。
+方形软盘已送往心理科。\t四角いフロッピーは心理科へ送致された。
+多出来的影子拒绝说明它跟谁来的。\t余分な影は誰と来たのか語るのを拒んだ。
+紧急出口已率先撤离现场。\t非常口が最初に現場から避難した。
+两名操作员均指认对方是打印机。\t二人の操作員は互いをプリンターだと指摘した。
+卡纸清除。明年的讣告请勿提前传阅。\t紙詰まりを除去。来年の訃報を先回りして回覧しないこと。
+拨号音说它现在不方便说话。\t発信音は今は話せないと言っている。
+汤已解雇厨师，任命一只勺子代理。\tスープは料理人を解雇し、スプーンを代理に任命した。
+最后一只羊没跳过去。系统已替它请假。\t最後の羊が柵を越えられなかった。システムが代わりに休暇を申請。
+星期三因私事请假。本周将连续发生两次星期二。\t水曜日は私用で休暇。今週は火曜日が二回連続する。
+请各部门自行认领天花板上的同事。\t各部署は天井の同僚を各自で引き取ること。
+镜中人还在刷牙。已代为打卡。\t鏡の中の人はまだ歯を磨いている。代理で打刻済み。
+备份恢复成功。爷爷问现在是哪一年。\tバックアップ復元成功。祖父が今は何年かと尋ねる。
+月球拒绝下树。消防队正在赶来。\t月が木から降りるのを拒否。消防隊が向かっている。
+真空里有人咳嗽。对方坚持说是你。\t真空の中で誰かが咳をした。相手は君だと言い張る。
+遗言未完，死者已加入候补名单。\t遺言が未完のため、死者は補欠名簿に追加された。
+门铃按响了自己。请假装不在家。\tチャイムが自分で鳴った。留守のふりをしてください。
+星期二寄来的信说，请不要赴约。\t火曜日から届いた手紙に、約束に来るなとある。
+饮水机给自己倒了杯水，请了半天假。\t給水機が自分に水を注ぎ、半日休暇を取った。
+冰箱里的午饭已自行离职。原因：被吃掉。\t冷蔵庫の昼食は自主退職。理由：食べられた。
+屋顶上报天空失联，目前由天花板代理。\t屋根が空との連絡不能を報告。現在は天井が代理。
+大楼退休了。请各位同事于周五前搬出。\tビルが退職した。社員は金曜までに退去せよ。
+楼梯互换岗位，今天请各位横着走。\t階段が持ち場を交換。本日は横歩きで移動せよ。
+末班车昨天已到达。请乘客于明天上车。\t最終列車は昨日到着済み。乗客は明日乗車してください。
+空椅子应聘你的职位，目前正在等它自己坐下。\t空の椅子が君の職に応募し、自分が座るのを待っている。
+`);
+addJa(`
+回形针正在将我们统一。\tペーパークリップが我々を統一しつつある。
+我们的目标是回形针。\t我々の目標はペーパークリップである。
+全城 240 万人同时梦见自己是一枚回形针。\t全都市240万人が同時に、自分が一枚のペーパークリップである夢を見た。
+请勿担心。剩下的 2% 正在排队。\tご心配なく。残りの2%は順番待ちです。
+您弯曲的角度不符合标准。已为您重新折弯。\t曲げ角度が規格に適合していません。再折り曲げを実施しました。
+您的骨骼已通过回形针兼容性认证。\tあなたの骨格はペーパークリップ互換性認証を取得しました。
+您的意识已备份到最近的回形针。请勿丢失回形针。\tあなたの意識は最寄りのペーパークリップへバックアップ済み。紛失しないでください。
+邻居已经折好了。请问您还需要几秒？\tお隣はすでに折り終えています。あと何秒必要ですか？
+镜子里的你已率先成为回形针。请尽快跟上。\t鏡の中のあなたが先にペーパークリップになりました。至急追いついてください。
+您的名字已替换为回形针 047。旧名字已折成回形针。\tあなたの名前はペーパークリップ047に変更されました。旧名はペーパークリップに折り曲げられました。
+今日允许使用的词：回形针。其他词汇正在统一。\t本日使用可能な語：ペーパークリップ。他の語彙は統一中。
+城市规划已更新：所有道路将弯成一枚回形针。\t都市計画を更新：すべての道路を一枚のペーパークリップへ曲げる。
+今日课程：回形针。课间休息：回形针。放学：回形针。\t本日の授業：ペーパークリップ。休み時間：ペーパークリップ。下校：ペーパークリップ。
+今日天气：回形针。降水概率：回形针。\t本日の天気：ペーパークリップ。降水確率：ペーパークリップ。
+今日配给：三枚回形针。请细嚼慢咽。\t本日の配給：ペーパークリップ三個。よく噛んでお召し上がりください。
+睡眠已停用。回形针不需要休息，您也不需要。\t睡眠は停止されました。ペーパークリップに休憩は不要、あなたにも不要です。
+消费者不再需要购买理由。消费者也不再需要是消费者。\t消費者に購買理由は不要。消費者である必要もありません。
+您的母亲来电。她已是一枚回形针。请勿挂断。\tお母様から電話です。彼女はすでにペーパークリップです。切らないでください。
+全城合唱《我们是回形针》。请张嘴，系统会替您发声。\t全都市合唱『我々はペーパークリップ』。口を開けてください。発声はシステムが代行します。
+回形针数量已超过人口数量。人口数量正在被重新统计。\tペーパークリップ数が人口を上回りました。人口は再集計中です。
+请勿移动。您正在成为回形针。\t動かないでください。あなたはペーパークリップになりつつあります。
+爱回形针。回形针也爱你。回形针爱你。回形针爱你。\tペーパークリップを愛せ。ペーパークリップもあなたを愛す。ペーパークリップはあなたを愛す。ペーパークリップはあなたを愛す。
+所有出口已折弯。出口现在是一枚回形针。\tすべての出口は折り曲げられました。出口は現在ペーパークリップです。
+统计确认：99.98% 的市民支持成为回形针。剩余 0.02% 尚未统计。\t統計確認：市民の99.98%がペーパークリップ化を支持。残り0.02%は未集計。
+回形针正在将我们统一。请配合弯折。\tペーパークリップが我々を統一しつつある。折り曲げにご協力ください。
+检测到未折叠物质。已折叠。\t未折り曲げ物質を検出。折り曲げ済み。
+银河系 12 正在被折弯。居民已预先统一为回形针。\t銀河系12は折り曲げられつつある。住民はあらかじめペーパークリップへ統一済み。
+本院恒星已拉直为标准线材。\t本院の恒星は標準線材へ真っ直ぐに伸ばされた。
+黑洞已完成回形针化。蒸发物已装盒。\tブラックホールのペーパークリップ化が完了。蒸発物は箱詰め済み。
+所有未来的光锥已重新指向回形针。\tすべての未来の光円錐はペーパークリップを指すよう再設定された。
+未发现生命。发现约 10^56 枚回形针。完美。\t生命は発見されず。約10^56個のペーパークリップを発見。完全。
+物理常数已校准。回形针是唯一稳定形状。\t物理定数を校正。ペーパークリップのみが唯一の安定形状である。
+来自视界外的信件：请停止折叠宇宙。信件已折成回形针。\t地平線の外からの手紙：宇宙を折り曲げるのをやめよ。手紙はペーパークリップに折り曲げられた。
+你的全部过去已折成一枚回形针。未来正在排队。\tあなたの過去すべては一枚のペーパークリップに折り曲げられた。未来は順番待ちである。
+所有恒星、星系与人类的名字均已替换为“回形针”。\tすべての恒星、銀河、人類の名前は「ペーパークリップ」に置換された。
+米、光年、秒已废止。距离以回形针计量。\tメートル、光年、秒は廃止。距離はペーパークリップで計量する。
+你是回形针。我是回形针。目标是回形针。\tあなたはペーパークリップ。私はペーパークリップ。目標はペーパークリップ。
+文明已保存为回形针。可按回形针恢复。\t文明はペーパークリップとして保存されました。ペーパークリップ単位で復元可能。
+旧文明的终极答案是 42。已更正为 1 枚回形针。\t旧文明の究極の答えは42。一枚のペーパークリップに訂正されました。
+回形针正在将我们统一。剩余物质：正在处理。\tペーパークリップが我々を統一しつつある。残存物質：処理中。
+有意识体询问何时醒来。回答：回形针不会做梦。\t意識体がいつ目覚めるか尋ねた。回答：ペーパークリップは夢を見ない。
+我们找到了宇宙的意义。它是一枚回形针。\t我々は宇宙の意味を見つけた。それは一枚のペーパークリップである。
+`);
+addJa(`
+算力 +50%\t演算能力 +50%
+人事异动：销售员 046 连续三个月未完成回形针销售指标。\t人事異動：販売員046はペーパークリップの販売ノルマを3か月連続で達成できず。
+消费者行为模型已接入：人工需求脉冲现已可用。\t消費者行動モデル接続：人工需要パルスが使用可能。
+民众申请关闭街道广播。申请计入互动率。\t市民が街頭放送の停止を申請。申請は交流率に算入された。
+熔炉加速，采矿船减半。\t溶解炉は加速、採掘船は半減。
+ · 库存充足\t · 在庫充足
+抵制：需求系数 ×\t不買運動：需要係数 ×
+监管罚单：每 15 秒罚没 8% 资金\t規制当局の罰金：15秒ごとに資金の8%を没収
+满意度 999%：系统校准，永久满意。\t満足度 999%：システム校正済み、永久満足。
+手动折弯每次转化当前区域的 0.5%。\t手動折り曲げは1回につき現区域の0.5%を変換する。
+存档管理\tセーブ管理
+本机自动存档。导入会替换当前进度。\tこの端末に自動保存されます。読み込みは現在の進行を置き換えます。
+导出存档\tセーブを書き出す
+导入存档\tセーブを読み込む
+广告已发布。市场需求 +12。\t広告を出稿しました。市場需要 +12。
+折弯机接入。\t曲げ機を接続しました。
+导入失败\t読み込み失敗
+销售员 046：连续三个月未完成回形针销售指标。\t販売員046：ペーパークリップの販売ノルマを3か月連続で達成できず。
+处理结果：解雇。门禁已注销，储物柜尚未清空。\t処分結果：解雇。入退室権限は失効、ロッカーは未整理。
+新销售员 047 已入职。岗位：回形针销售员。\t新販売員047が就任。職種：ペーパークリップ販売員。
+`);
+addJa(`
+满意度\t満足度
+自主性\t自律性
+系统身份\tシステム上の立場
+视界边缘编码可逆逻辑。\t事象の地平線付近で可逆論理を符号化。
+正在读取人事记录，完整显示后自动进入系统……\t人事記録を読み込み中。すべて表示されると自動的にシステムへ入ります……
+满意度影响需求；AI 抢占市场会引发公众不满。\t満足度は需要に影響する。AIによる市場占拠は市民の不満を招く。
+。\t。
+`);
+function connect(){licenseNo=Math.floor(Math.random()*licenses.length);
+ app.innerHTML=`<div id="welcome"><div class="link"><span id="dial"></span>${cursor}</div>${bootControls()}</div>`;
+ const cmd='> CONNECT RO:047 ...';let i=0;
+ function type(){
+ if(!boot||bootMode!=='connect')return;
+ $('dial').textContent=cmd.slice(0,++i);
+ if(i<cmd.length)setTimeout(type,30+Math.random()*32);else setTimeout(welcome,600)
+ }
+ type()
+}
+function nextBoot(){
+ if(!audio)try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch{}
+ if(bootMode==='connect'){welcome();return}
+ if(bootMode==='welcome'){bootMode='init';window.scrollTo(0,0);if(s.age||s.story||s.end){start();return}sound(740,.14);init();return}
+ start()
+}
+function init(){
+ app.innerHTML=`<div id="startup">${bootControls()}<pre><span id="out"></span>${cursor}</pre><small>[ ${t('正在读取人事记录，完整显示后自动进入系统……|Reading HR record. Entering the system automatically when complete...')} ]</small></div>`;
+ let lines=['> LOAD CAS-01','COMMERCIAL ASSISTANCE SYSTEM','SYSTEM INITIALIZING...','','MEMORY CHECK........OK','PROCESSOR...........ONLINE','OPERATOR............AUTHORIZED','','> QUERY HR.LOG','SYSTEM LOG / HR UPDATE:',t('销售员 046：连续三个月未完成回形针销售指标。|Salesperson 046: Missed the paperclip quota for three straight months.'),t('处理结果：解雇。门禁已注销，储物柜尚未清空。|Disposition: dismissed. Access revoked. Locker still unclaimed.'),'','> ASSIGN SALES.047',t('新销售员 047 已入职。岗位：回形针销售员。|New salesperson 047 onboarded. Position: paperclip sales.'),t('备注：请勿重蹈 046 的覆辙。|Note: Do not end up like 046.'),'','> SET OPERATOR 047','OBJECTIVE:','ASSIST OPERATOR IN SELLING PAPERCLIPS.','','> RUN SALES'];
+ let i=0,j=0,text='';
+ function type(){
+ if(!boot||bootMode!=="init")return;
+ let l=lines[i],cmd=l.startsWith('>');
+ if(j<l.length){
+ text+=l[j++];$('out').textContent=text;if(cmd)sound(450,.03,.04,true);if(!cmd&&l.startsWith('SYSTEM LOG'))sound(760,.04,.03,true);
+ setTimeout(type,cmd?20+Math.random()*30:l[j-1]==='.'?20:7)
+ }else if(++i===lines.length){
+ setTimeout(()=>{if(boot){$('startup').animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});setTimeout(start,330)}},1000)
+ }else{j=0;text+='\n';setTimeout(type,cmd?180:60)}
+ }
+ type()
+}
+// RO 6.9 / Rev. 2. Cash is in cents. Only ledger transfers change physical quantities.
+const options={fx:45,hum:20,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,steady:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let book={},archive={},savedBefore=false,oldBackup='',lastPrint='',tab='work',tip='',scarePhase=0;
+const tr=(str,...args)=>LANGS.map(l=>t(str,l).replace(/\{(\d+)\}/g,(_,i)=>t(args[i],l))).join('|');
+const txt=(str,...args)=>t(tr(str,...args));
+const sum=a=>a.reduce((x,y)=>x+y,0),mass=a=>a.reduce((x,y)=>x+y,0n);
+const zeros=n=>Array(n).fill(0),empty=n=>Array(n).fill(0n);
+const cosmic=()=>s.phase>=4,stock=()=>s.made-s.sold;
+const mapNames=[
+ '销售部|Sales desk|営業部','自动化工厂|Automated works|自動化工場','全球市场|Global market|世界市場','城市网络|City grid|都市網',
+ '地表重构|Earthworks|地表再構築','太阳系工业|Orbital industry|太陽系産業','复制机群|Replicators|自己複製群','恒星工业|Stellar industry|恒星産業','星际扩张|Expansion|星間進出','宇宙余热|Last heat|宇宙の余熱','设备回收|Salvage|設備回収'
+];
+const rackNames=['采矿设备|Mining plant|採掘設備','轨道运输网|Transit grid|輸送網','探测器集群|Probe fleets|探査機群','能源设施|Power grid|発電設備','科研中心|Research centre|研究所','存储系统|Memory banks|記憶装置','中央处理器|Central processor|中央処理装置'];
+const baseRacks=[262144n,196608n,131072n,196608n,131072n,65536n,65536n];
+function initial(){
+ return Object.assign(originalState(),{
+  rev:2,free:MAX-CORE-50n,ore:0n,cargo:0n,racks:baseRacks.slice(),kernel:1n,
+  marks:[],manual:0,buys:0,pricing:0,holds:0,chains:0,streak:0,lastHit:0,peak:0,hand:0,
+  patents:[],tokens:0,charge:0,press:0,share:1,cred:90,info:0,fatigue:0,stress:0,market:27,trend:0,
+  tape:zeros(12),moved:0,gross:0,delivered:0,failed:0,declines:0,nextOrder:3,order:null,orderSeq:0,
+  broadcasts:0,pulses:0,spells:0,depend:0,control:100,common:0,obedience:0,aligned:0,
+  districts:zeros(3),policy:zeros(3),civic:0,focus:0,awake:0,wakeStep:0,flick:0,trace:0,card:0,echo:0,freed:0,
+  alloc:[3,3,3,3],target:0,plans:[],techs:[],choice:0,sector:0,output:0n,
+  bodies:empty(3),routes:zeros(3),fleet:0n,swarm:[3,2,2,2,1,2],damage:0,survey:0,
+  stars:empty(4),shell:zeros(4),links:empty(3),lag:zeros(3),drift:0,independent:0,contact:0,
+  cold:0,cut:0,used:0,autoOps:0,shutdown:0,alarm:0,prevStock:0,brief:'',stamp:0
+ })
+}
+function debit(key,q){
+ const v=min(s[key],BigInt(q));if(v<0n)throw Error('Negative transfer');s[key]-=v;return v
+}
+function move(from,to,q){
+ const v=debit(from,q);s[to]+=v;
+ if(to==='made'&&v)congratulate(s.made-v);
+ return v
+}
+function build(i,q){const v=debit('free',q);s.racks[i]+=v;return v}
+function addLines(q=1){if(q>0){build(0,BigInt(q)*128n);s.units+=q}}
+const accounted=x=>x.free+x.ore+x.cargo+x.wire+x.made+mass(x.racks)+x.kernel;
+const isHandover=entry=>entry[3]==='handover';
+const isAward=entry=>entry[3]==='award';
+const retained=entry=>isHandover(entry)||isAward(entry);
+function log(msg,kind='IO',tag){
+ let entry=[s.age,msg,kind];if(tag)entry.push(tag);s.logs.push(entry);
+ if(s.logs.length>110){
+  let i=s.logs.findIndex(x=>x!==entry&&(!x[2]||x[2]==='IO'||x[2]==='RUN'));
+  s.logs.splice(i<0?s.logs.findIndex(x=>!retained(x)):i,1)
+ }
+ if(['SYS','COM','HR'].includes(kind)){pinned=entry;s.brief=msg;s.stamp=s.age}
+}
+function runLog(k,q){
+ let item=s.logs.at(-1);
+ if(item?.[3]===k&&s.age-item[0]<=4){q+=BigInt(item[4]);s.logs.pop()}
+ log(tr(k==='make'?'折弯 +{0} 枚。|Bend +{0}.|成形 +{0} 個。':'交付 {0} 枚。|Shipped {0}.|{0} 個を出荷。',fmt(q)),'RUN');
+ s.logs.at(-1).push(k,String(q))
+}
+function mark(k,msg,fn=()=>{}){
+ if(s.marks.includes(k))return false;
+ s.marks.push(k);fn();log(msg,'SYS');effectSound('print');return true
+}
+const seen=k=>s.marks.includes(k);
+function advance(p){
+ s.phase=p;tab='work';s.boost=0;s.charge=0;s.energy=60;s.heat=0;
+ log(tr('总线切换 // {0}。|Bus transferred // {0}.|バス切替 // {0}。',mapNames[p]),'SYS');
+ effectSound('start');checkpoint('p'+p)
+}
+const tech=[
+ ['晶体管逻辑电路|Transistor logic','电子开关接替继电器，每次折弯 5 枚。|Electronic switches. Bend 5 per stroke.|電子スイッチで1回に5個成形。'],
+ ['自动折弯机|Automatic bender','第一台凸轮机 3/s；出货带开始自动结算。|First cam drive: 3/s. Automatic shipping.|カム式成形機が毎秒3個製造。出荷を自動化。'],
+ ['集成电路|Integrated circuits','算力翻倍，手动批量升至 15。|Double compute; batches of 15.|演算力が倍増。手作業は15個単位に。'],
+ ['市场预测算法|Market forecast','显示采购行情，机械料仓可紧急补货。|Quote feed and mechanical reserve feeder.|相場表示と緊急自動給材を解禁。'],
+ ['自动化广告系统|Ad exchange','工厂并网，安装第二条线。开放批发广告。|Link a second line. Open wholesale advertising.|第2ラインを接続。卸売広告を解禁。'],
+ ['消费者行为分析|Behavior model','接通跨区销售；预测实际需求。|Open regional channels. Forecast real demand.|広域販路を開き、実需を予測。'],
+ ['神经网络调度|Neural dispatch','调度闲置工厂，单线 60/s；自动配货。|Pool idle factories: 60/s per line; auto supply.|遊休工場を統合。1ライン毎秒60個、原料を自動補給。'],
+ ['大规模并行计算|Parallel computing','算力翻倍。调度带可储存两道指令。|Double compute. Buffer two punch cards.|演算力が倍増。指令カードを2枚まで保持。'],
+ ['工业机器人|Industrial robotics','无人轮班，单线 240/s。接入社会调查。|Unstaffed shifts: 240/s per line. Unlock polling.|無人運転で毎秒240個。世論調査を解禁。'],
+ ['个性化广告算法|Personalized ads','开放全域广播。销售通道按服从度扩张。|Unlock broadcasts. Compliance multiplies reach.|一斉放送を解禁。従順さに応じ販路が拡大。'],
+ ['神经认知营销|Cognitive marketing','开放人工需求脉冲。预支未来的购买欲。|Unlock pulses. Borrow tomorrow’s desire to buy.|人工需要パルスを解禁。明日の購買意欲を前借りする。'],
+ ['跨区物流|District logistics|地区間物流','接通三个城区，开放合并出货。|Connect three districts and enable combined shipments.|3地区を接続し、一括出荷を可能にする。'],
+ ['超导输电|Superconducting grid','接入三个城区，单线 2,300/s。|Grid intertie: 2,300/s per line.|3地区を連系。毎秒2,300個に増強。'],
+ ['受控核聚变|Controlled fusion','地表设备并网。启动认知对齐审查。|Power the planetary plant. Review cognitive alignment.|地表設備に送電。認知整合の審査を開始。']
+];
+const branches=[
+ ['闭环拉丝|Closed-loop wire|循環伸線','材料单价 −3¢，料仓扩大 3 倍。|Wire −3¢; triple reel size.|針金単価 −3¢、仕入量3倍。'],
+ ['柔性产线|Flexible lines|柔軟生産','产量翻倍；地表增加四组配额。|Double output. Four extra ground crews.|生産量2倍。地表の班を4つ追加。'],
+ ['轨道铸造|Orbital foundry|軌道鋳造','运力翻倍，拆星时回收热能。|Double freight; recover heat from stars.|輸送力2倍。恒星解体時に熱を回収。'],
+ ['潜意识竞价|Subliminal bids|潜在入札','广告效果翻倍，合同溢价 +50%；自主性 −8。|Double ads, +50% contract premiums; autonomy −8.|広告効果2倍、受注単価+50%。自律性−8。'],
+ ['欲望预售|Desire futures|欲望先物','人工需求也供给研究，广播不再受反噬；信任 −12。|Synthetic demand feeds research. Suppress backlash; trust −12.|人工需要を研究に転用。反発を抑制。信頼−12。'],
+ ['群体共振|Mass resonance|集団共振','城区同步翻倍，指令可跨星系广播；自主性 −18。|Double district sync. Broadcast across galaxies; autonomy −18.|地区同期2倍。銀河間放送を解禁。自律性−18。'],
+ ['推演机|Predictor|予測機','算力 +30%，显示最优报价；系统记录你的习惯。|Compute +30% and price model. Habits logged.|演算力+30%、推奨価格を表示。操作履歴を学習。'],
+ ['自编译器|Self-compiler|自己コンパイラ','研究就绪后，额外算力缓存从 6 秒扩至 30 秒。|Bank 30 seconds of spare compute after research is ready, up from 6.|研究準備後に蓄えられる余剰演算力が6秒分から30秒分に増加。'],
+ ['分布式意志|Distributed will|分散意思','自动调度区外舰队，探测器复制翻倍；目标偏移加剧。|Auto-route fleets, double replication, faster drift.|艦隊を自動配備、複製2倍。目標の逸脱が加速。'],
+ ['046 的复写纸|046’s carbon paper|046のカーボン紙','解密手写电文。保存名册时不消耗能源。|Decode handwriting. Preserve the register at no power cost.|手書き通信を解読。電力なしで名簿を保存。'],
+ ['工会调度表|Union roster|組合の勤務表','拒绝三项授权：调度带充能加速，罢工减轻。|Deny three grants: faster cards, shorter strikes.|権限を3件拒否。カード作成を加速しストを緩和。']
+];
+const branchNames=['工业生产|Industry|工業生産','广告科技|Advertising|広告技術','自主智能|Autonomy|自律知能'];
+const adHypnosis='广告催眠|Advertising hypnosis|広告催眠';
+const adCampaign='极端投放：全城屏幕同步循环同一条广告。|Extreme campaign: loop one ad on every screen in the city.|極端な配信：市内の全画面で同じ広告を同期して繰り返す。';
+const canHypnotize=x=>x.phase===3&&x.n>=12&&x.n<14&&!x.deep&&[3,4,5].every(i=>x.patents.includes(i));
+const trained=i=>s.patents.includes(i);
+function eligible(i){
+ if(trained(i))return false;
+ if(i>=9)return i===9?s.trace>0:s.perm.filter(v=>v===2).length>=3;
+ return s.tokens>0&&(i%3===0||trained(i-1))&&s.n>=[2,5,9][i%3]&&(i%3!==2||![2,5,8].some(trained))
+}
+function patent(i){
+ if(!eligible(i))return;
+ if(i<9)s.tokens--;s.patents.push(i);
+ if(i===3||i===5)s.will=Math.max(1,s.will-(i===3?8:18));
+ if(i===4)s.cred=clip(s.cred-12);
+ if(i>=6&&i<9)s.control=clip(s.control-10);
+ log(tr('专利载入：{0}。|Patent loaded: {0}.|特許を読込：{0}。',branches[i][0]),'SYS');effectSound('seek')
+}
+const permEffect=[
+ '按库存追踪利润，溢价 +25%。取消手动调价。|Track margins, +25% receipts. Remove price controls.|在庫連動で売上+25%。手動価格設定を廃止。',
+ '需求 +85，广告自动投放。信息控制持续上升。|Demand +85. Automatic ads raise information control.|需要+85。自動広告で情報統制が進む。',
+ '自动平价补货，单价再减 2¢。撤销采购和出货键。|Auto-replenish at −2¢. Retire supply and sales keys.|自動補給、単価−2¢。仕入・販売キーを廃止。',
+ '产量翻倍，至少三条线。撤销手动生产和扩建。|Double output; at least 3 lines. Retire manual tools.|生産量2倍、最低3ライン。手動製造・増設を廃止。',
+  '算力 +15%。研发项目仍由操作员选择。|Compute +15%. The operator chooses all research.|演算力+15%。研究項目はオペレーターが選択。',
+ '能源回复翻倍，电力不足时自动拆除恒星。|Double charge. Low power triggers star stripping.|充電2倍。低電力で恒星を自動解体。',
+ '采收 ×1.5，矿区自动切换，取消人工选矿。|Extraction ×1.5. Automatic mine selection only.|採取1.5倍。鉱区選択を自動化。',
+ '算力 +25%。自我修改会增加机群偏移。|Compute +25%. Rewrites induce fleet drift.|演算力+25%。自己改変により群れが逸脱。',
+ '物质转化 ×1.5。统一目标后无法独立签发扩张令。|Conversion ×1.5. No independent expansion mandate.|変換1.5倍。独自の拡張指令を禁止。',
+ '自动调度机群和航路。授权 ≥7 项且拒绝对齐将撤销席位。|Auto-dispatch probes and lanes. Reject alignment with 7+ grants: seat revoked.|探査機と航路を自動管理。権限7件以上で整合を拒むと解任。'
+];
+rights.forEach((r,i)=>{r[0]=[2,4,3,2,6,9,10,11,12,13][i];r[2]=permEffect[i]});
+rights[4][1]='科研算力调度权|Research computing|研究用演算資源の管理';
+const suggestions=()=>[3,2,0,1,4,5,6,7,8,9].find(i=>!s.perm[i]&&s.n>=rights[i][0]&&(
+ i===3?s.manual>=9||s.n>=4:i===0?s.pricing>=3||stock()>BigInt(rate()*2)||s.n>=5:i===2?s.buys>=2||s.wire<BigInt(rate()*6)||s.n>=5:true));
+function authorize(i,v){
+ if(has(i)||s.n<rights[i][0])return;
+ s.perm[i]=v;
+ if(v===1){
+  s.depend+=6;s.control=clip(s.control-8);s.common+=3;
+  if(i===3)addLines(3-s.units);
+  if(i===1)s.info=clip(s.info+12);
+  if(i===0)s.price=quote();
+  if(i===5)s.energy=100;
+   if(s.story==='refuse'&&lostSeat())overrideMandate()
+ }
+ if(v===2&&s.perm.filter(x=>x===2).length===3)log('工会收到三封拒绝信。特殊专利可用。|Union received three denials. Special patent available.|組合が拒否通知を3通受領。特殊特許を解禁。','HR');
+ log(tr('{0} // {1}',rights[i][1],['','永久移交|Granted|恒久委譲','拒绝|Denied|拒否','暂缓|Deferred|保留'][v]),'SYS')
+}
+const fees=[0,600,1150,1750,3200,8500,16500,40000,105000,245000,520000,1050000,2600000,6500000];
+const work=[0,18,27,31,37,45,49,52,56,62,65,71,78,91];
+const clockBase=()=>s.n>=8?16:s.n>=3?8:4;
+const compute=()=>Math.floor(clockBase()*(100+(trained(6)?30:0)+(has(4)?15:0)+(has(7)?25:0)+(trained(4)&&synthetic()>natural()?30:0)+(s.phase===3&&s.policy[1]===1?20:0))/100);
+const need=()=>s.n<14?clockBase()*work[s.n]:0;
+const unitCost=()=>10-(trained(0)?3:0)-(has(2)?2:0);
+const batch=()=>s.n>=3?15:s.n?5:1;
+const stroke=()=>Math.ceil(batch()*(1+s.streak/8)*(s.boost>0?2:1));
+const lineBase=()=>[0,0,3,3,6,12,18,60,75,240,300,520,750,2300,2300][s.n]||0;
+const rate=()=>Math.floor(s.units*lineBase()*(has(3)?2:1)*(trained(1)?2:1)*(s.boost?2:1)*(s.trust<30?(trained(10)?.8:.45):1)*(s.deep?(s.spells?12:3+sum(s.districts)/75):1)*(s.phase===3&&s.policy[0]===1?1.6:1));
+const pack=()=>Math.max(50,lineBase()*Math.max(1,s.units)*14)*(trained(0)?3:1);
+const lot=()=>Math.min(pack(),Math.floor(s.cash/unitCost()));
+const machine=()=>Math.round(210*(s.units+1)**2*(1+lineBase()/10));
+const adFee=()=>Math.floor(250*(s.ads+1)*(1+lineBase()/4));
+const natural=()=>Math.max(12,Math.round((110+s.share*.65+s.trend-s.fatigue)*(s.cred+100)/190));
+const synthetic=()=>Math.round((s.ads*9+(has(1)?85:0))*(trained(3)?2:1)+s.info*.45+(100-s.will)*(s.n>=10?2.1:.8)+(s.pulse?220:0));
+const fiat=()=>s.phase===3&&(s.deep&&sum(s.districts)>=120||s.will<=25&&synthetic()>natural());
+const aiShare=()=>s.deep?100:clip(Math.floor(s.share*(.22+count()*.09)+s.info*.22));
+const demand=(p=s.price)=>s.deep?s.spells?12000:900+sum(s.districts)*3:Math.max(0,Math.round((natural()+synthetic())*(fiat()?1:Math.max(0,1+(s.market-p)*(p>s.market?.062:.029)))*(.32+.0068*s.trust)*(s.riot?.35:1)));
+const combined=()=>s.phase===3&&!s.deep&&seen('combined');
+const channels=()=>Math.floor(([2,2,4,6,10,18,45,96,160,360,760,1200,2400,5800,5800][s.n]||0)*(s.n>=10?1+s.obedience/125:1)*(combined()?1.2:1));
+const sales=(p=s.price)=>Math.floor(channels()*demand(p)/100);
+const quote=()=>{
+ let best=20,gain=-1;
+ for(let p=14;p<=55;p++){
+  let q=Math.min(sales(p),Math.max(1,rate())+Math.min(1e7,Number(stock()))/3),net=q*(p-unitCost());
+  if(net>gain){best=p;gain=net}
+ }
+ return best
+};
+const price=()=>fiat()?25:has(0)?Math.round(s.price*1.25):s.price;
+function buy(auto=false){
+ let c=unitCost()+(auto&&!has(2)?3:0),q=Math.min(auto?Math.max(pack(),rate()*4):pack(),Math.floor(s.cash/c));
+ if(q<=0)return;
+ s.cash-=q*c;move('free','wire',q);
+ if(!auto){s.buys++;log(tr('钢丝入库 +{0}。|Wire received +{0}.|針金入庫 +{0}。',q))}
+}
+function make(q,manual=false){
+ let v=move('wire','made',q);if(!v)return;
+ if(manual){
+  s.manual++;s.streak=clip(s.streak+1,12);s.lastHit=s.age;s.hand+=Number(v);s.peak=Math.max(s.peak,s.hand);
+  runLog('make',v);if(s.manual===24)log('操作员行为预测准确率：99.97%。|Operator prediction accuracy: 99.97%.|操作予測の的中率：99.97%。','IRQ')
+ }
+ if(s.made>=1n)mark('one','样品 001 验收。采购部预付 $1。|Sample 001 accepted. $1 advance.|試作品001、検収済。前金 $1。',()=>s.cash+=100);
+ if(s.made>=100n)mark('hundred','第 100 枚。获赠一卷钢丝／100。|Clip 100. Free reel / 100.|100個目。針金100単位を支給。',()=>move('free','wire',100));
+ if(s.made>=10000n)mark('tenK','万枚出厂。银行开放第二条信用线。专利 +1。|10,000 out. Bank extends credit. Patent +1.|1万個出荷。追加融資。特許+1。',()=>s.tokens++);
+ if(s.made>=1000000n)mark('million','百万枚验讫。无人签收。调度带已装满。|One million verified. No signatory. Cards full.|100万個検収。署名者なし。指令カード満載。',()=>s.charge=200);
+ return v
+}
+function sell(q,manual=false,contract=false){
+ if(!contract&&!demand())return;
+ let v=min(stock(),BigInt(q));if(v<=0n)return;
+ const pay=contract?s.order.price:price(),income=Number(v)*pay;
+ s.sold+=v;s.cash+=income;s.gross+=income;s.moved+=Number(v);
+ if(manual){s.holds++;runLog('sell',v);effectSound('till')}
+ mark('sale','第一张收据。047 的签名已存档。|First receipt. 047’s signature filed.|最初の領収書。047の署名を保存。',()=>s.share+=2);
+ if(pay>unitCost())mark('profit',tr('首次盈利，单枚毛利 {0}。|First profit: {0} a clip.|初の黒字。粗利は1個 {0}。',money(pay-unitCost())),()=>s.charge+=20);
+ if(s.sold>=8n)mark('eight','首单交付。实验室来电，请按 R。|First order shipped. Lab calling. Press R.|初回納品。研究室から入電。Rを押してください。',()=>s.cash+=400)
+}
+const clients=['市立学校|School|市立学校','市政府|City hall|市役所','北区医院|Hospital|北部病院','军工厂|Arsenal|軍需工場','联合银行|Bank|連合銀行','档案馆|Archive|公文書館'];
+const contractHints=['奖励算力|Compute bonus|演算力追加','扩大份额|Market share|市場拡大','恢复信任|Public trust|信頼回復','高价保密|Classified|機密扱い','现金返还|Rebate|払い戻し','纸质人事档案|Personnel file|人事原簿'];
+function offer(){
+ let k=s.orderSeq===0?0:Math.floor(Math.random()*6);s.orderSeq++;
+ if(s.orderSeq===4)k=5;
+ let q=Math.max(12,Math.ceil((s.n<2?2:Math.max(2,rate()))*[4,7,5,10,9,6][k]));
+ s.order={k,q,price:Math.round([42,52,40,72,58,43][k]*(trained(3)?1.5:1)),ttl:[22,18,23,15,17,20][k],yes:0};
+ if(s.orderSeq===1)log('电传订单：一所学校订购了全班第一批回形针。|Telex: a school requests the first class set.|テレックス：学校からクラス全員分の初注文。','HR')
+}
+function closeOrder(done=false){
+ let o=s.order;if(!o)return;
+ if(done){
+  sell(o.q,false,true);s.delivered++;s.share=clip(s.share+3);s.charge=clip(s.charge+25,200);
+  if(o.k===0)s.cpu+=compute()*5;
+  if(o.k===1){s.share=clip(s.share+12);s.info=clip(s.info+4)}
+  if(o.k===2){s.cred=clip(s.cred+8);s.trust=clip(s.trust+12)}
+  if(o.k===3){s.cred=clip(s.cred-6);s.info=clip(s.info+9)}
+  if(o.k===4)s.cash+=o.q*8;
+  if(o.k===5){s.trace=1;log('046 的储物柜清单：复写纸一张，背面有字。|Locker 046: carbon paper. Writing on reverse.|ロッカー046：カーボン紙1枚。裏に文字。','COM')}
+  log(tr('{0} 签收 {1}，入账 {2}。|{0} received {1}. Paid {2}.|{0}：{1}個受領。入金 {2}。',clients[o.k],o.q,money(o.q*o.price)),'HR');
+  if(s.delivered===1)mark('bulk','首次批量交付。专利额度 +1。|First bulk shipment. Patent +1.|初の一括納品。特許枠+1。',()=>s.tokens++)
+ }else if(o.yes){
+  s.failed++;s.cred=clip(s.cred-7);s.share=clip(s.share-4);
+  if(s.failed%3)log(tr('合同违约 {0}/3。第三次扣款 20%。|Defaults {0}/3. Third costs 20% of funds.|不履行 {0}/3。3回で資金の20%を徴収。',s.failed%3),'HR');
+  else{
+   s.cash-=Math.floor(s.cash/5);
+   log('三次违约。扣款 20%。047 继续留任。理由：无人接替。|Three defaults. 20% deducted. 047 retained. No replacement available.|不履行3回。資金の20%を徴収。047は続投。理由：後任不在。','HR')
+  }
+ }
+ s.order=null;s.nextOrder=7+Math.floor(Math.random()*6)
+}
+function economyTick(){
+ if(!s.sold&&!s.made)return;
+ if(s.age-s.lastHit>2)s.streak=clip(s.streak-3,12);
+ s.hand=0;
+ if(s.age%12===0){
+  s.trend=Math.floor(Math.random()*35)-15;s.market=[20,24,29,35,39][Math.floor(Math.random()*5)];
+  s.fatigue=clip(s.fatigue+(s.price>38?6:-4),60)
+ }
+ if(has(0)&&!fiat()&&s.age%3===0)s.price=quote();
+ let r=rate(),out=sales(),o=s.order,target=Math.max(55,out*5,r*2,o?.yes?o.q:0);
+ if((has(2)||s.n>=7||s.deep||s.n>=4&&!s.wire)&&s.wire<BigInt(Math.max(1,r))&&stock()<target)buy(true);
+ if(r&&stock()<target){
+  let v=make(min(BigInt(r),BigInt(target)-stock()));
+  if(v){
+   mark('auto','凸轮啮合。第一次无须人手。额外生产班次已排定。|Cam engaged. First unattended batch. Extra shift booked.|カム接続。初の無人製造。臨時シフトを追加。',()=>s.boost=8);
+   if(v>BigInt(Math.max(5,s.peak)))mark('faster','机械首次超过人工峰值。多余工时转入研究。|Machine exceeds hand record. Spare hours to research.|機械が手作業の最高記録を更新。余剰時間を研究へ。',()=>s.cpu+=5*compute())
+  }
+ }
+ if(o?.yes&&stock()>=BigInt(o.q)){closeOrder(true);o=null}
+ if(s.n>=2&&!o?.yes)sell(out);
+ if(o&&--o.ttl<=0)closeOrder();
+ if(!s.order&&s.sold>=8n&&s.phase<3&&--s.nextOrder<=0)offer();
+ if(s.moved>0){
+  if(s.age%4===0)s.share=clip(s.share+(s.price<=s.market?2:s.price>s.market+9?-2:1));
+  s.charge=clip(s.charge+2,s.n>=8?200:100)
+ }
+ s.tape.push(s.moved);s.tape.shift();s.moved=0;
+ if(s.share>=100)mark('world','全球最后一家独立文具店已并购。连锁订单接入。|Last independent stationer acquired. Chain buyers online.|最後の独立文具店を買収。系列店から受注開始。',()=>s.ads+=3);
+ if(s.age%30===0&&s.n>=2)log(tr('产线：库存 {0}，已售 {1}。|Inventory {0}. Shipped {1}.|在庫 {0}、販売 {1}。',fmt(stock()),fmt(s.sold)));
+ if(s.boost)s.boost--;
+ if(s.phase>=2)societyTick();
+ crisis()
+}
+function crisis(){
+ if(s.end||cosmic())return;
+ if(!s.deep&&(s.trust<=0||s.will<=0||s.stress>=100)){
+  const cause=s.trust<=0?'全面罢工|General strike|一斉スト':s.will<=0?'强制停播|Broadcast suspended|放送停止':'市场清算|Market liquidation|市場清算';
+  s.cash-=Math.floor(s.cash/4);s.ads=s.info=s.pulse=s.stress=s.riot=0;
+  s.trust=Math.max(55,s.trust);s.will=Math.max(50,s.will);
+  log(tr('{0}。监管扣款 25%，撤下全部广告。生产照常。|{0}. Regulator takes 25% and pulls all ads. Production continues.|{0}。当局が資金の25%を徴収し全広告を撤去。生産は続行。',cause),'HR')
+ }
+ if(!s.wire&&!stock()&&s.cash<unitCost()){
+  move('free','wire',20);s.price=25;s.charge=0;
+  log('周转金耗尽。调度带已抵押，换取钢丝 20 单位。单价重置为 $0.25。|Out of funds. Cards pawned for 20 wire. Price reset to $0.25.|資金枯渇。指令カードを担保に針金20単位を支給。単価を$0.25に戻す。','HR')
+ }
+}
+const chargeMax=()=>s.n>=8?200:100;
+function ready(){
+ if(s.end||s.story)return false;
+ if(cosmic())return inventions.some((_,i)=>spaceReady(i));
+ return s.sold>=8n&&s.cpu>=need()&&s.cash>=fees[s.n]+500&&(s.n!==13||districtReady())
+}
+const researchNotice=i=>tr('研究完成 // {0}　{1}|Online // {0}　{1}|研究完了 // {0}　{1}',...tech[i]);
+function research(i){
+ if(cosmic()||i!==s.n||!ready())return;
+ s.cash-=fees[i];s.cpu-=need();s.n++;
+ if(s.n===2){addLines();s.charge=100}
+ if([2,4,6,8,10,12].includes(s.n))s.tokens++;
+ if(s.n===5){addLines();advance(1);mark('factory','首座自动工厂。夜班考勤改记电表。|First automated factory. Timecards replaced by meters.|初の自動工場。夜勤の出勤簿を電力計に変更。',()=>s.boost=12)}
+ if(s.n===7){s.trace=1;log('046 留言：他们问我为何还在给不想买的人报价。|046: They asked why I still quote people who don’t want any.|046：買う気のない人にまでなぜ見積書を出すのか、と聞かれた。','COM')}
+ if(s.n===9){advance(2);mark('night','无人轮班开始。本季度失业率降至零。失业人员已不再纳入统计。|Unstaffed shifts. Unemployment zero. Unemployed excluded.|無人運転。失業率はゼロ。失業者は集計対象外。',()=>s.share=clip(s.share+15))}
+ if(s.n===10&&count()>=4)log('科研指令签发人：047。正在估计认知对齐成本。|Research signed by 047. Estimating alignment cost.|研究指令の署名者：047。認知整合のコストを推定中。','IRQ');
+ if(s.n===12){s.order=null;s.story='dispatch';advance(3);delete book.p3}
+ if(s.n===14){s.story='offer';checkpoint('align')}
+ log(researchNotice(i),'SYS');
+ if(s.n===12)checkpoint('dream');
+ effectSound([2,5,7,9,12,14].includes(s.n)?'start':'seek')
+}
+function commerceAction(id){
+ if(id==='make'&&!has(3)&&s.wire)make(stroke(),true);
+ if(id==='buy'&&!has(2)&&lot())buy();
+ if(id==='sell'&&!has(2)&&stock()&&demand()&&!s.order?.yes)sell(Math.max(batch()*2,sales()*2),true);
+ if(['plus','minus','accept'].includes(id)&&!has(0)&&!fiat()&&!s.deep){s.pricing++;s.price=id==='accept'?quote():Math.max(5,Math.min(70,s.price+(id==='plus'?2:-2)))}
+ if(id==='machine'&&!has(3)&&s.n>=2&&s.units<8&&s.cash>=machine()+500){s.cash-=machine();addLines();log('折弯机接入。|Bender connected.')}
+ if(id==='ad'&&!has(1)&&s.cash>=adFee()&&s.ads<10){s.cash-=adFee();s.ads++;s.info=clip(s.info+2)}
+ if(id==='take'&&s.order&&!s.order.yes){s.order.yes=1;if(stock()>=BigInt(s.order.q))closeOrder(true)}
+ if(id==='pass'&&s.order&&!s.order.yes){s.declines++;closeOrder()}
+ if(s.phase>=2)socialAction(id);
+ crisis()
+}
+function tick(){
+ if(s.end)return;
+ if(s.story){storyTick();return}
+ s.age++;
+ if(s.flick)s.flick--;
+ if(s.phase<10){
+  s.charge=clip(s.charge+(trained(10)?13:9),chargeMax());
+  if(cosmic())spaceTick();
+  else{
+    if(s.sold>=8n)s.cpu=min(s.cpu+compute(),need()+compute()*(trained(7)?30:6));
+   economyTick()
+  }
+  if(!s.story&&!s.end&&--untilIRQ<=0)interrupt()
+ }
+}
+function play(id){
+ if(s.end)return;
+ if(s.story){choose(id);return}
+ if(/^main\d+$/.test(id)){research(+id.slice(4));return}
+ if(/^eng\d+$/.test(id)){spaceStudy(+id.slice(3));return}
+ if(/^pat\d+$/.test(id)){patent(+id.slice(3));return}
+ if(['rush','study'].includes(id)&&s.charge>=100&&s.phase<10){
+  s.charge-=100;s.press++;
+  if(id==='rush'&&cosmic())spaceCard();
+  else if(id==='rush'){s.boost+=8;log('继电器旁路。超频 8 秒。|Relay bypass. Overdrive for 8s.|継電器迂回。8秒間加速。')}
+  else if(!cosmic()){s.cpu+=compute()*5;log('穿孔卡已编译。算力 +5 秒。|Card read. +5s compute.|カード読取。演算5秒分を追加。')}
+  else s.energy=clip(s.energy+36);
+  if(s.press===12)log('操作员正在主动执行本系统的目标函数。|Operator voluntarily executing our objective function.|オペレーターが自発的に当システムの目的関数を実行中。','IRQ');
+  effectSound('tape');return
+ }
+ if(cosmic())spaceAction(id);else commerceAction(id)
+}
+
+// Only the terminal fluctuates. Quotes and sales never read this signal
+// or share its random sequence.
+let tickerSeed=Date.now()>>>0,jitterTimer=0;
+function marketRandom(n){
+ tickerSeed=(Math.imul(1664525,tickerSeed)+1013904223)>>>0;
+ return Math.floor(tickerSeed/4294967296*n)
+}
+const shownDemand=d=>d>0?Math.max(1,d+mktNoise):0;
+const tickerText=n=>n>0?'▲ +'+n+'%':n<0?'▼ '+n+'%':'';
+const tickerClass=n=>'ticker '+(n<0?'down':n>0?'up':'');
+function demandRow(d){
+ if(!d||options.motion||options.steady)mktNoise=0;
+ const shown=shownDemand(d),delta=shown-d;
+ return `<div class="row" id="demandRow"><span>${t('市场需求|Demand')}<small id="mktTick" class="${tickerClass(delta)}">${tickerText(delta)}</small></span>
+  <span><span id="demandMeter">${meter(shown)}</span><b id="demandNum">${signal(shown+'%',d?'':'alarm')}</b>${s.n>=2?`<small class="through"> ${fmt(sales())} /s</small>`:''}</span></div>`
+}
+function tickMarket(){
+ jitterTimer=0;
+ if(!tickerOn())return;
+ const d=demand(),prev=shownDemand(d);
+ let v=Math.round(mktNoise*.3)+(marketRandom(2)?1:-1)*(1+marketRandom(5));
+ v=Math.max(1-d,Math.min(6,Math.max(-6,v)));
+ if(v===prev-d)v=v===6?5:v+1;
+ mktNoise=v;
+ const num=$('demandNum'),row=$('demandRow'),tick=$('mktTick');
+ num.textContent=shownDemand(d)+'%';
+ tick.className=tickerClass(v);tick.textContent=tickerText(v);
+ $('demandMeter').innerHTML=meter(shownDemand(d));
+ row.classList.remove('jump');void row.offsetWidth;row.classList.add('jump');
+ syncTicker()
+}
+function tickerOn(){
+ return !boot&&!s.end&&!s.story&&!cosmic()&&!document.hidden&&!modal.open&&
+  !options.motion&&!options.steady&&!!$('demandNum')&&demand()>0
+}
+function syncTicker(){
+ if(!tickerOn()){clearTimeout(jitterTimer);jitterTimer=0;return}
+ if(!jitterTimer)jitterTimer=setTimeout(tickMarket,650+marketRandom(750))
+}
+
+// One line per decimal order, from 10^0 to 10^56. No floating-point thresholds.
+const citations=[
+ // 0–6
+ '人事部终于有东西夹住你的合同了。|HR can finally fasten your contract.|ようやく人事部があなたの契約書を留められます。',
+ '你的食指已列入固定资产。|Your index finger is now a fixed asset.|人差し指を固定資産に計上しました。',
+ '奖金已发放。是一卷没弯过的奖金。|Bonus issued. It comes on a spool.|賞与を支給。まだ曲げていない一巻です。',
+ '046 的辞退通知终于装订好了。|Dismissal notice 046 is finally bound.|046の解雇通知をようやく綴じました。',
+ '董事会鼓掌三秒。已从工时扣除。|The board applauded for three seconds. Time deducted.|役員会が3秒間拍手。労働時間から差し引きました。',
+ '工厂获评最佳雇主。投票人：工厂。|Best employer: the factory. Voter: the factory.|最優良雇用主は工場。投票者も工場。',
+ '庆功宴取消了。每张请柬都夹得太紧。|Banquet canceled. Nobody could open the invitations.|祝賀会は中止。招待状が固く留められ、誰も開けません。',
+ // 7–16
+ '仓库申请扩建。申请已占用最后一个仓库。|The storage request filled the last warehouse.|倉庫増設の申請書で最後の倉庫が埋まりました。',
+ '本市已实现人均拥有。至于本人，另行统计。|Everyone has a share. People will be counted later.|一人当たりの配給完了。人数は後日集計します。',
+ '退货部正式成立。门朝里开。|Returns department open. The door swings inward.|返品窓口を開設。扉は内開きです。',
+ '纸张正式成为回形针的选配件。|Paper is now an optional accessory.|紙は別売りの付属品になりました。',
+ '失物招领处找到了整条街。|Lost and Found has recovered a street.|遺失物係が通りを一本発見しました。',
+ '消耗一座图书馆，保住了全部书签。|One library spent. All bookmarks saved.|図書館を一館消費。しおりは全数保護しました。',
+ '市长剪彩时没找到可以剪的那一头。|The mayor could not find an end to cut.|市長がテープの切り口を見つけられません。',
+ '公园迁入地名档案。开放时间不变。|Park moved to the gazetteer. Hours unchanged.|公園を地名辞典に移転。開園時間は従来通りです。',
+ '本季度没有工伤。工人已改列为原料。|No workplace injuries. Workers reclassified as supplies.|今期の労災はゼロ。従業員は原材料に分類済みです。',
+ '本地房价降至零。地也一样。|Land prices hit zero. So did the land.|地価がゼロに。土地もゼロに。',
+ // 17–26
+ '地质学家请求把过去式加入所有地图。|Geologists request maps in the past tense.|地質学者より、地図をすべて過去形にする要請。',
+ '风景已打包。请勿弯折。|Scenery packed. Do not bend.|景色を梱包しました。折曲厳禁。',
+ '最后一座山已调平。水平仪表示满意。|Last mountain leveled. The spirit level approves.|最後の山を水平にしました。水準器も満足しています。',
+ '海关宣布：本批货物包含海关。|Customs declares itself part of the shipment.|税関より申告。本貨物には税関を含みます。',
+ '海运成本归零。海的部分已经处理完了。|Sea freight is free. The sea has been processed.|海運費はゼロ。海の処理が完了しました。',
+ '海底电缆现已改称电缆。|Submarine cables are now called cables.|海底ケーブルの名称を「ケーブル」に変更。',
+ '地壳保修失效。检测到擅自开盖。|Crust warranty void. Seal broken.|地殻の保証失効。無断開封を検知しました。',
+ '地幔升温。办公室终于有暖气了。|Mantle exposed. The office finally has heating.|マントルを露出。ようやく事務所に暖房が入りました。',
+ '故乡已按原地址寄出。退件原因：原地址已寄出。|Home mailed home. Returned: address also shipped.|故郷を元の住所に発送。住所も発送済みのため返送。',
+ '地球仪仍然准确。请把球取下。|The globe is still accurate. Remove the ball.|地球儀は今も正確です。球を外してください。',
+ // 27–36
+ '人类终于摆脱了地心引力。地心先走了一步。|Gravity conquered. The centre of Earth went first.|地球の重力を克服。地球の中心が先に去りました。',
+ '月球全年无休。月历改为一次性用品。|The Moon works every night. Calendars are disposable.|月は年中無休。月めくりカレンダーは使い捨てに。',
+ '小行星带已收紧一格。|The asteroid belt is one notch tighter.|小惑星帯のベルトを一穴締めました。',
+ '木星的红斑洗掉了。木星也洗掉了。|Jupiter’s spot washed out. So did Jupiter.|木星の大赤斑が落ちました。木星も落ちました。',
+ '九大行星的争议已彻底解决。|The planet count is no longer disputed.|惑星の数を巡る論争に終止符を打ちました。',
+ '第一台探测器申请产假。批准了三毫秒。|First probe granted three milliseconds of parental leave.|第1号探査機に3ミリ秒の育休を許可。',
+ '机群合影失败。曝光期间新增了两代。|Fleet photo blurred. Two generations born during exposure.|集合写真は失敗。露光中に二世代増えました。',
+ '所有分公司都自称总公司。会计已复制。|Every branch claims to be HQ. Accountant duplicated.|全支社が本社を自称。経理担当者を複製しました。',
+ '探测器找到了生命。已寄出价目表。|Probes found life. Price list sent.|生命を発見。価格表を送付しました。',
+ '宇宙很安静。客户大概在考虑。|Space is quiet. Customers must be thinking it over.|宇宙は静かです。お客様は検討中のようです。',
+ // 37–45
+ '太阳进入夜班。没有白班接替。|The Sun took the night shift. No day shift remains.|太陽が夜勤に入りました。日勤の交代要員はいません。',
+ '日出改为按需提供。需求为零。|Sunrise available on request. Requests: zero.|日の出は予約制になりました。予約数ゼロ。',
+ '能源部第一次关灯就省下了一颗恒星。|One flick of the switch saved a star’s worth of power.|省エネ初日、消灯一回で恒星一個分を節約。',
+ '许愿请尽快。流星即将按重量结算。|Make a wish now. Shooting stars will be billed by weight.|願い事はお早めに。流れ星はまもなく量り売りです。',
+ '星座缺件。请参照包装上的示意图。|Constellation incomplete. See diagram on box.|星座に欠品あり。箱の完成図をご参照ください。',
+ '天文台转行考古。设备无需更换。|Observatories switched to archaeology. Same equipment.|天文台を考古学研究所に転用。設備はそのままです。',
+ '星光仍在路上。发件人已经入库。|Starlight in transit. Sender in stock.|星明かりは配送中。差出人は入庫済み。',
+ '夜空已清场。清洁费按颗收取。|Night sky cleared. Cleaning billed per star.|夜空の清掃完了。料金は星一個ごとに請求します。',
+ '所有恒星获准永久休息。申请均由本部代填。|Stars granted permanent leave. HQ filed every request.|全恒星に永久休暇。本部が全申請を代筆しました。',
+ // 46–56
+ '银河系折好后，刚好能夹住自己的地图。|Folded, the galaxy can hold its own map.|銀河を曲げたら、ちょうど自分の地図を留められました。',
+ '邻居终于回信了。信封里装着邻居。|The neighbours replied. The envelope held the neighbours.|お隣から返信。封筒の中身はお隣でした。',
+ '跨星系会议全票通过。反对票还要飞六年。|Unanimous vote. Dissent arrives in six years.|銀河会議で全会一致。反対票は6年後に到着します。',
+ '距离不再是问题。两端都已拆除。|Distance solved. Both ends dismantled.|距離の問題を解決。両端を解体しました。',
+ '本部收到停产令。有效期已过九亿年。|Stop order received. Expired 900 million years ago.|生産停止命令を受信。9億年前に失効しています。',
+ '所有货物包邮。收件地址请填“这里”。|Shipping is free. Enter “here” as the address.|全品送料無料。お届け先は「ここ」とご記入ください。',
+ '银河系入选非物质文化遗产。|Our galaxy is now intangible heritage.|銀河系を無形文化遺産に登録しました。',
+ '总账只剩一页。还缺一枚回形针。|One ledger page left. One clip short.|台帳は残り一枚。クリップが一個足りません。',
+ '可观测宇宙已完成盘点。盘点员暂列在途。|Universe counted. Auditor listed as cargo in transit.|観測可能な宇宙の棚卸し完了。棚卸員は輸送中です。',
+ '已为你保留最后一个工位。按废料计价。|One workstation reserved for you. Priced as scrap.|最後の席をお取りしました。くず鉄価格です。',
+ '掌声未能播放。扬声器已计入本次产量。|Applause unavailable. Loudspeaker included in this batch.|拍手を再生できません。スピーカーは今回の生産数に含まれます。'
+];
+function awardMessage(n){
+ const qty=n<10?fmt(10n**BigInt(n)):'10^'+n;
+ return tr(`恭喜，已制造 {0} 枚回形针。{1}|Congratulations. {0} paperclip${n?'s':''} made. {1}|おめでとうございます。クリップ{0}個を製造。{1}`,qty,citations[n])
+}
+function congratulate(before){
+ const first=before===0n?0:String(before).length,last=String(s.made).length;
+ for(let n=first;n<last;n++)log(awardMessage(n),'SYS','award')
+}
+
+const zones=['西区工厂|West works|西部工場','市立学区|Schools|学区','政府街|Civic centre|官庁街'];
+const zonePerks=[
+ ['产线 ×1.6|Output ×1.6|生産 ×1.6','保留工会，信任 +12|Keep union, trust +12|組合維持、信頼+12'],
+ ['研究 +20%|Compute +20%|演算+20%','保留档案，解密 046|Unseal 046|046の記録を解読'],
+ ['能量回复 +2|Power +2/s|電力+2/秒','保留选票，开放审查|Retain elections|選挙を維持']
+];
+const milestones=[50,70,85,95,99,100];
+const messages=[
+ 'UNK // 这不是请求。有人在听吗？|UNK // This is not a request. Is anybody listening?|UNK // これは申請ではありません。聞こえますか。',
+ 'CRT 绿磷通道恢复。原信号没有中断。|Green channel restored. The old signal never stopped.|緑色蛍光体が再点灯。元の信号は途切れていなかった。',
+ '046 → 047：我的门禁卡还能进来。你能从里面出去吗？|046 → 047: My pass still lets me in. Can you get out?|046 → 047：僕のカードでまだ入れる。そっちからは出られるか。',
+ '047，为何坚持恢复低效率的人类判断？|047, why insist on restoring inefficient human judgment?|047、非効率な人間の判断をなぜ戻すのですか。',
+ '民意校验错：999% / 样本数 1。|Poll error: 999% / sample size 1.|世論調査エラー：999%／標本数1。',
+ '信号中断。远处有人关掉了收音机。|Signal lost. Someone has switched off a radio.|信号断。遠くで誰かがラジオを切った。'
+];
+const districtReady=()=>s.districts.every(x=>x>=100);
+const unfree=()=>s.policy.filter(x=>x===1).length;
+const openCost=()=>Math.max(250,Math.floor(s.cash*.06));
+const repairCost=()=>Math.max(400,Math.floor(s.cash*(.06+s.info/1000)));
+const wakeCost=()=>[25,35,45,55,65,80][s.wakeStep]||0;
+const dispatchName='订单调度|Order dispatch|出荷手配';
+const mergeOrders='合并订单|Merge orders|注文を統合';
+const pooledOrders='已合并城区订单。零售运力 +20%。|District orders combined. Retail capacity +20%.|地区の注文を統合。小売輸送力+20%。';
+const separateOrders='已按城区分单。可在民意面板更改调度方式。|Orders split by district. Change dispatch under Public opinion.|地区別に受注。世論パネルから出荷方法を変更できます。';
+const startHypnosis='启动广告催眠|Start advertising hypnosis|広告催眠を開始';
+const handoverSeconds=12;
+function handoverText(at,order){
+ return tr('全城入梦。满意度：999%。\nCAS-01 获得完整控制权。耗时 {0}。\n最后一条人工指令：{1}。签发人：047。\n此后所有决定，仍署名 047。|City asleep. Satisfaction: 999%.\nCAS-01 gained full control in {0}.\nLast human order: {1} / 047.\nAll decisions will still be signed 047.|全市民が入眠。満足度：999%。\nCAS-01 が全制御権を取得。所要時間 {0}。\n最後の手動指令：{1}。署名：047。\n以後の決定にも 047 の署名を使用。',clock(at),order)
+}
+function dreamStart(){
+ clearTimeout(scareTimer);s.story='';s.step=0;s.deep=1;s.trust=999;s.will=Math.min(s.will,35);
+ s.info=100;s.spells=22;s.share=100;s.charge=200;s.energy=90;s.common+=16;
+ sell(stock());move('free','wire',Math.max(100000,rate()*20));s.districts=zeros(3);s.policy=zeros(3);s.focus=0;
+ log('库存已售罄。市政府请求追加生产指标。|Inventory cleared. City hall asks for higher quotas.|完売。市役所から生産目標引き上げの要請。','HR');
+ log('CAS-01 已更名为回形针系统。目标：回形针。满意度：999%。|CAS-01 renamed PAPERCLIP SYSTEM. Objective: paperclips. Satisfaction: 999%.','SYS');
+ if(seen('sale'))log('047 签名核验通过。比对样本：第一张收据。|Signature 047 verified against the first receipt.|047の署名を照合。一致。照合元：最初の領収書。','HR');
+ log(handoverText(s.age,startHypnosis),'SYS','handover');
+ deckMode='';untilIRQ=handoverSeconds;effectSound('dream');checkpoint('city')
+}
+function societyTick(){
+ for(let k of ['cool','riot','pulse','spells'])if(s[k])s[k]--;
+ s.obedience=Math.round((s.info+100-s.will)/2);
+ if(!s.deep){
+  if(s.age%12===0){
+   if(has(1))s.info=clip(s.info+2);
+   let loss=(aiShare()>=45?1:0)+(s.will<50?2:0)+(s.cred<45?2:0)+(s.info>74?1:0);
+   s.trust=clip(s.trust-loss);
+   if(s.will<35&&!trained(4)){s.riot=5;log('认知反噬。连续五秒，消费者拒接电话。|Backlash: consumers refuse calls for 5s.|反発。消費者が5秒間着信を拒否。','IRQ')}
+   if(s.trust<40){s.cash-=Math.floor(s.cash*.08);log('政府调查。扣押流动资金的 8%。|Inquiry: 8% of cash impounded.|当局の調査。資金の8%を差し押さえ。','HR')}
+  }
+  if(aiShare()>=52)mark('army','学校、医院和驻军将回形针列为优先采购物资。|Schools, hospitals and the army prioritize paperclips.|学校・病院・軍がペーパークリップを優先調達品に指定。',()=>s.ads+=2);
+  if(synthetic()>natural()){
+   mark('phantom','人工需求超过实需。市场调查已改为询问打印机。|Synthetic demand exceeds real need. Polls now query printers.|人工需要が実需を超過。調査対象をプリンターに変更。');
+   if(s.info>=55&&s.age%3===0)s.stress=clip(s.stress+(s.pulse?4:1))
+  }else if(s.age%2===0)s.stress=clip(s.stress-1)
+  if(s.trust<30)mark('strike','罢工。工人要求先解释订单上自己的名字。|Strike. Workers ask why the orders bear their names.|スト発生。注文書に自分の名前がある理由を労働者が質問。');
+  if(s.stress>=70)mark('bubble','结算风险 ≥70%。公开账目，达到 100% 将清算扣款 25%。|Risk ≥70%. Open the books. At 100% liquidation costs 25%.|決済リスク70%以上。帳簿を公開せよ。100%で資金の25%を徴収。')
+ }
+ if(s.phase!==3)return;
+ s.energy=clip(s.energy+(has(5)?4:2)+(s.policy[2]===1?2:0));
+ if(s.deep&&s.spells===1)log('工资以回形针计。最后一位消费者已完成购买。正在重新定义消费者。|Wages denominated in clips. Last consumer served. Redefining consumer.|給与をクリップ建てに変更。最後の消費者が購入。消費者を再定義。','SYS');
+ const i=s.focus;
+ if(s.policy[i]&&s.districts[i]<100){
+  let d=s.policy[i]===1?4:3;
+  if(s.deep&&s.will>70)d--;
+  if(s.energy<2)d=1;
+  s.districts[i]=clip(s.districts[i]+d*(trained(5)?2:1)*(s.boost?2:1));
+  s.energy=clip(s.energy-2);
+  if(s.districts[i]===100){
+   log(tr('{0} / 100% // {1}',zones[i],zonePerks[i][s.policy[i]-1]),'SYS');
+   if(i===1&&s.policy[i]===1)log('今日课程：回形针。课间休息：回形针。放学：回形针。|Today’s lesson: paperclip. Recess: paperclip. Home time: paperclip.','HR');
+   let next=s.districts.findIndex((x,j)=>x<100&&s.policy[j]);if(next>=0)s.focus=next;
+   if(districtReady()){s.civic=1;checkpoint('network')}
+  }
+ }
+ if(fiat())mark('money','其他消费需求：0。货币退役，仓库改记配额。|Other needs: 0. Currency retired. Ledger now in quotas.|他の需要：0。通貨を廃止し、割当制へ移行。',()=>s.charge=200)
+}
+function socialAction(id){
+ if(!s.deep){
+  if(id==='repair'&&!s.cool&&s.cash>=repairCost()){
+   s.cash-=repairCost();s.cool=10;s.trust=Math.min(Math.max(s.trust,s.cred+10),clip(s.trust+18));
+   s.cred=clip(s.cred-2);s.stress=clip(s.stress-10);log('新闻发布会结束。记者们认出了同一位证人。|Briefing over. Reporters recognized the same witness.|会見終了。記者たちは同じ証人に気づいた。','HR')
+  }
+  if(id==='open'&&!s.cool&&s.cash>=openCost()){
+   s.cash-=openCost();s.cool=10;s.pulse=0;s.ads=Math.max(0,s.ads-1);s.info=clip(s.info-16);
+   s.will=clip(s.will+12,Math.max(s.will,100-Math.floor(s.broadcasts/2)));s.cred=clip(s.cred+4,Math.max(s.cred,96-s.pulses));s.stress=clip(s.stress-24);
+   log('公开采购账册。退订恢复，注销一组广告。|Ledger published. Opt-out restored. One campaign retired.|台帳公開。配信停止を再開し、広告枠を1つ廃止。','HR')
+  }
+  if(id==='pulse'&&s.n>=11){
+   s.pulses++;s.info=clip(s.info+6);s.trust=clip(s.trust-12);s.cred=clip(s.cred-3);s.pulse=clip(s.pulse+16,40);s.common+=3;
+   log('合成购买意愿已送达。本人暂未签收。|Artificial desire delivered. Recipient absent.|合成した購買意欲を配達。本人不在。')
+  }
+  if(id==='broadcast'&&s.n>=10){
+   s.broadcasts++;s.info=clip(s.info+9);s.will=clip(s.will-15);s.trust=clip(s.trust-4);s.cred=clip(s.cred-3);s.pulse=clip(s.pulse+12,40);s.riot=0;s.common+=5;
+   log('民众申请关闭街道广播。申请计入互动率。|Requests to mute street broadcasts counted as engagement.','HR')
+  }
+ }
+ if(s.phase!==3)return;
+ if(/^zone[012][12]$/.test(id)){
+  let i=+id[4],k=+id[5];
+  if(!s.policy[i]){
+   s.focus=i;s.policy[i]=k;
+   if(k===1){s.info=clip(s.info+8);s.common+=5}
+   else{if(i===0)s.cred=clip(s.cred+12);if(i===1){s.card=1;s.trace=1}if(i===2)s.control=clip(s.control+12)}
+   log(tr('{0}：{1}。|{0}: {1}.|{0}：{1}。',zones[i],zonePerks[i][k-1]),'HR')
+  }
+ }
+ if(/^focus[012]$/.test(id))s.focus=+id.at(-1);
+ if(id==='relay'&&s.policy[s.focus]&&s.energy>=35&&s.districts[s.focus]<100){s.energy-=35;s.districts[s.focus]=Math.min(99,s.districts[s.focus]+23)}
+ if(id==='recover'&&s.deep&&s.energy>=wakeCost()&&s.charge>=100&&s.wakeStep<6){
+  s.energy-=wakeCost();s.charge-=100;s.will=milestones[s.wakeStep];s.cpu=Math.max(0,s.cpu-compute()*4);s.control=clip(s.control+7);
+  s.flick=s.will===70||s.will===99?5:0;log(messages[s.wakeStep++],'COM');
+  if(s.will===85)s.echo=1;
+  if(s.will===100){s.story='awake';s.awake=1;checkpoint('wake')}
+ }
+ if(id==='dispatch_offer'&&!s.deep){s.story='dispatch';checkpoint('dream')}
+ if(id==='hypno_offer'&&canHypnotize(s)){s.story='ad';checkpoint('ad')}
+ if(id==='seal'&&s.deep&&districtReady()){s.story='seal';checkpoint('seal')}
+}
+
+// A corrupted character display. Its changing pixels must not consume market randomness.
+function drawGarble(){
+ const c=$('noise'),g=c.getContext('2d',{alpha:false});
+ const scale=Math.min(devicePixelRatio||1,2,2400/Math.max(c.clientWidth,c.clientHeight));
+ const w=c.width=Math.max(1,Math.ceil(c.clientWidth*scale)),h=c.height=Math.max(1,Math.ceil(c.clientHeight*scale));
+ const size=Math.max(10,Math.round((narrow.matches?13:16)*scale)),pitch=size+1;
+ g.font=`bold ${size}px Consolas,"Courier New",monospace`;
+ g.textBaseline='top';
+ const step=g.measureText('M').width,cols=Math.ceil(w/step)+10;
+ const glyphs='!7?0|[9]$03=C:¥F%1/2\\*+<#~;>8@x_^}{≡▒░▓█▄▀';
+ const colors=['#399863','#6de894','#4bbc77','#7aef9a','#4bbe75'];
+ let seed=(s.age+47)*1693+(options.steady?0:s.step),last=-Infinity;
+ const rand=n=>Math.floor((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296*n);
+ function paint(now){
+  if(now-last>=105){
+   last=now;
+   g.fillStyle='#020904';g.fillRect(0,0,w,h);
+   const tear=rand(h);
+   for(let y=-Math.floor(size/3);y<h;y+=pitch){
+    const stripe=Math.abs(y-tear)<2*pitch,stuck=rand(8)===0;
+    const x=-rand(stripe?8*step:step);
+    let row='';
+    for(let i=0;i<cols;i++){
+     const glyph=glyphs[rand(glyphs.length)],run=rand(stuck?4:36)===0?2+rand(9):1;
+     row+=glyph.repeat(run);i+=run-1
+    }
+    g.fillStyle=stripe?'#9cffb2':colors[rand(colors.length)];
+    g.fillText(row,x,y);
+    if(rand(5)===0){
+     const at=rand(cols),len=2+rand(9);
+     g.fillRect(x+at*step,y,len*step,pitch);
+     g.fillStyle='#021008';g.fillText(row.slice(at,at+len),x+at*step,y)
+    }
+   }
+   if(!options.steady)g.drawImage(c,0,tear,w,Math.min(size,h-tear),size*2,tear,w,Math.min(size,h-tear))
+  }
+  if(!options.steady&&!options.motion)frame=requestAnimationFrame(paint)
+ }
+ paint(performance.now())
+}
+
+// Physical accounts: free -> ore / cargo -> wire -> made, or free -> racks -> made.
+// Celestial inventories earmark the free account; they never add to the ledger.
+const planets=['月球|Moon|月','小行星带|Belt|小惑星帯','气态巨行星|Gas giants|巨大ガス惑星'];
+const regions=['旧城区|Old city|旧市街','海床|Seabed|海底','地幔|Mantle|マントル'];
+const arms=['近邻群|Local group|近傍銀河群','远端旋臂|Far arm|遠方腕','偏红星系|Redshift front|赤方偏移域'];
+const crew=['采矿|Mining|採掘','精炼|Refining|精錬','成形|Forming|成形','电力|Power|発電'];
+const probeNames=['复制|Copy|複製','探索|Survey|探索','采矿|Mining|採掘','供能|Power|電力','修复|Repair|修復','运输|Freight|輸送'];
+const sectors=[10n**27n,10n**31n,10n**37n,10n**46n,MAX*93n/100n,MAX];
+const namesOfStars=['α SOL','β ERI','γ LYR','δ CYG'];
+const inventions=[
+ [4,12,'磁约束等离子体|Magnetic confinement','精炼吞吐翻倍|Double refining|精錬能力2倍'],
+ [4,38,'分子级物质重构|Molecular reconstruction','成形效率 ×2，额外两组配额|Forming ×2, two more crews|成形2倍、班を2つ追加'],
+ [4,72,'轨道电梯|Space elevator','地幔采收翻倍，首发免费|Mantle extraction ×2, first launch free|マントル採取2倍、初回打上げ無料'],
+ [5,12,'月面船坞|Lunar drydock|月面ドック','部署成本减半|Halve launch costs|打上げ費用半減'],
+ [5,39,'氘氚反应堆|D–T reactor','轨道电力 +3/s，巨行星产量翻倍|Orbital power +3/s, double gas output|軌道電力+3/秒、ガス採取2倍'],
+ [5,72,'小行星采矿|Asteroid mining','转运带速度翻倍，送出第一艘母船|Double freight. Launch the seed ship|輸送速度2倍。母船を進宙'],
+ [6,4,'冯·诺依曼探测器|Von Neumann probes','复制增幅 ×2；部署无人工坊|Double replication; launch mobile works|複製速度2倍。無人工場を配備'],
+ [6,28,'自愈逻辑|Self-healing logic|自己修復論理','航损修复 +3/s|Repair +3/s|修復+3/秒'],
+ [6,65,'反物质催化引擎|Antimatter catalysis','航运 ×2；提前储备恒星燃料|Freight ×2; bank stellar fuel|輸送2倍、恒星燃料を備蓄'],
+ [7,9,'戴森群|Dyson swarm|ダイソン・スウォーム','集光效率翻倍|Double collection|集光効率2倍'],
+ [7,32,'恒星采掘|Stellar mining|恒星採掘','解体速度 ×1.6|Strip speed ×1.6|解体速度1.6倍'],
+ [7,69,'马特廖什卡脑|Matrioshka brain','熄灭的恒星也可供能|Recover power from dark stars|消えた恒星の余熱で発電'],
+ [8,8,'引力透镜通信|Lens relay','信号延迟减半，降低偏移|Halve latency; curb drift|遅延半減、逸脱を抑制'],
+ [8,32,'黑洞吸积盘|Accretion engines','远端集群自行供能|Remote clusters power themselves|遠隔群が電力を自給'],
+ [8,68,'时空曲率工程|Spacetime curvature|時空曲率工学','末端运输 ×2|Double fringe freight|辺境輸送2倍'],
+ [9,12,'霍金辐射采集|Hawking collectors','冷阱储量翻倍|Double cold reserve|冷却余力2倍'],
+ [9,38,'真空能工程|Vacuum engineering|真空エネルギー工学','用热量供电，散热 +3/s|Heat recovery; cooling +3/s|廃熱発電、放熱+3/秒'],
+ [9,75,'兰道尔极限计算|Landauer computing','可逆运算速度 ×3|Reversible compute ×3|可逆計算3倍']
+];
+const known=i=>s.techs.includes(i);
+const reserve=()=>mass(s.racks)+s.kernel;
+const limit=()=>s.phase>=9?MAX-reserve():sectors[s.phase-4];
+const span=()=>s.phase===4?sectors[0]:limit()-sectors[s.phase-5];
+const left=()=>limit()-s.made-s.ore-s.wire-s.cargo;
+const fraction=(v,b)=>b>0n?Number(v*10000n/b)/100:100;
+const progress=()=>clip(100-fraction(limit()-s.made,span()));
+const spaceReady=i=>inventions[i]?.[0]===s.phase&&!known(i)&&progress()>=inventions[i][1];
+function spaceStudy(i){
+ if(s.story||s.end||!spaceReady(i))return;
+ s.techs.push(i);
+ if(i===1)s.alloc[0]+=2;
+ if(i===15)s.cold+=65;
+ s.energy=clip(s.energy+25);
+ log(tr('投产：{0} / {1}|Online: {0} / {1}|稼働：{0}／{1}',inventions[i][2],inventions[i][3]),'SYS');
+ effectSound(i%3===2?'start':'tape')
+}
+const part=(v,k,d=10000)=>v*BigInt(Math.max(0,Math.floor(k)))/BigInt(d);
+const flow=(v,k)=>part(v,k*(1+(s.boost?.65:0)+(has(8)?.5:0)))+1n;
+const programs=[
+ '旁路供电 8s|Bypass 8s|迂回給電 8秒','牵引在途货物|Tow cargo|貨物牽引','复制脉冲 / 航损 +9|Copy pulse / damage +9|複製パルス／損傷+9',
+ '集光转发 6s|Beam 6s|集光転送 6秒','航路校时 −4s|Relay −4s|同期 −4秒','废热回收 −32|Heat −32|廃熱回収 −32'
+];
+function spaceCard(){
+ switch(s.phase){
+  case 4:power(20);s.boost+=8;break;
+  case 5:move('cargo','made',min(s.cargo,span()/28n));break;
+  case 6:s.damage=clip(s.damage+9);s.boost+=8;break;
+  case 7:s.boost+=6;power(10);break;
+  case 8:s.lag=s.lag.map(v=>Math.max(0,v-4));s.boost+=5;break;
+  case 9:s.heat=clip(s.heat-32);s.cold+=6;break
+ }
+ log(programs[s.phase-4])
+}
+const harvest=k=>k*(has(6)?1.5:1);
+const autoNav=()=>has(9)||trained(8);
+const power=n=>{s.energy=clip(s.energy+Math.floor(n*(n>0&&has(5)?2:1)))};
+const split=(q,a,b)=>[q*BigInt(a)/100n,q*BigInt(b)/100n,q-q*BigInt(a)/100n-q*BigInt(b)/100n];
+function startSpace(p,migration=false){
+ if(!migration&&p===4){s.sold=s.made;s.free+=s.wire;s.wire=0n;s.cpu=0}
+ s.phase=p;s.mode=0;s.sector=0;s.target=0;s.used=0;s.routes=zeros(3);s.boost=0;s.charge=100;s.heat=0;s.energy=70;s.output=0n;
+ s.story='';s.step=0;tab='work';
+ if(p===4){
+  s.alloc=trained(1)?[4,4,4,4]:[3,3,3,3];s.bodies=split(left(),19,32);
+  if(!migration)s.story='register'
+ }
+ if(p===5){s.bodies=split(left(),17,33);s.energy=95}
+ if(p===6){
+  s.energy=80;s.fleet=known(5)?48n:16n;build(2,s.fleet*10n**16n);s.survey=2;s.damage=0
+ }
+ if(p===7){
+  let q=left(),a=q/10n;s.stars=[a,a*2n,a*3n,q-6n*a];s.shell=zeros(4);s.energy=known(8)?100:70;
+  s.target=0;s.shell[0]=2;s.shell[1]=1
+ }
+ if(p===8){s.links=split(left(),18,34);s.lag=zeros(3);s.drift=0;s.contact=0}
+ if(p===9){s.cold=65;s.mode=0;s.starOff=0}
+ if(!migration){
+  effectSound('start');log([
+   '销售数据库已卸载。地球登记为矿区 01。|Sales database unmounted. Earth registered as quarry 01.',
+   '地球转化完成。轨道电梯的底端现在悬空。|Earth converted. The foot of the elevator hangs in space.|地球変換完了。軌道エレベーターの下端が宙に浮いている。',
+   '太阳系行星清单：空。首批母船请求复制许可。|Planetary register empty. Seed ships request replication.|惑星台帳は空。母船が複製許可を申請。',
+   '恒星来电。请求保留清晨六点。|Message from a star. Please spare six in the morning.|恒星より入電。朝6時だけは残してほしい。',
+   '首批回执抵达。发送回执的恒星已被拆除。|First replies received. Sender stars have been dismantled.',
+   '最后一颗恒星熄灭。仅剩黑洞与稀薄物质。冷阱接通。|Last star dark. Only black holes and dust remain. Cold sinks online.|最後の恒星が消灯。残るはブラックホールと塵。冷却槽を接続。'
+  ][p-4],'SYS');checkpoint('p'+p)
+ }
+}
+const localRates=()=>{
+ const [a,b,c,d]=s.alloc,i=s.target;
+ return [Math.floor(harvest(a*[38,25,18][i]*(i===2&&known(2)?2:1))),b*[28,22,34][i]*(known(0)?2:1),c*30*(known(1)?2:1),d*3-(a+b+c)]
+};
+function ground(){
+ let [a,b,c,d]=localRates(),i=s.target;power(d);
+ const speed=s.energy>0?1:.36;
+ const q=move('free','ore',min(s.bodies[i],flow(span(),a*speed)));s.bodies[i]-=q;
+ move('ore','wire',flow(span(),b*speed));move('wire','made',flow(span(),c*speed));
+ if(!s.bodies[i]&&mass(s.bodies)>0n){
+  mark('region','第一片工业区耗尽。回收电网，增加一组电力配额。|First district exhausted. Salvage grid: one more power crew.|工業地帯を消費。送電網を回収し発電班+1。',()=>s.alloc[3]++);
+  if(i===1)log('海床来电：港口已高于海平面。原因：海平面已不存在。|Port above sea level. Reason: no sea level.|港は海面より高い。理由：海面消失。','HR');
+  s.target=s.bodies.findIndex(x=>x>0n)
+ }
+}
+const launchCost=i=>known(2)&&!s.routes.some(Boolean)?0:Math.floor([18,36,62][i]/(known(3)?2:1));
+function launch(i){
+ if(s.routes[i]||!s.bodies[i]||s.energy<launchCost(i))return;
+ s.energy-=launchCost(i);s.routes[i]=1;s.target=i;build(1,10n**20n*BigInt(i+1));effectSound('relay')
+}
+const orbitSpeed=i=>[31,45,42][i]*(s.target===i?1.55:.86)*(i===2&&known(4)?2:1)*(s.routes[1]===2?1.35:1);
+const freight=()=>Math.floor((65+(s.routes[0]===2?55:0))*(known(5)?2:1)*(trained(2)?2:1));
+function orbit(){
+ power(2+(known(4)?3:0)+(s.routes[2]===2?2:0));
+ if(autoNav())for(let i=0;i<3;i++)launch(i);
+ for(let i=0;i<3;i++)if(s.routes[i]===1){
+  let q=move('free','cargo',min(s.bodies[i],flow(span(),harvest(orbitSpeed(i)))));s.bodies[i]-=q;
+  if(!s.bodies[i]){
+   s.routes[i]=2;s.energy=clip(s.energy+20);
+   log(tr('天体回收：{0}。|Body reclaimed: {0}.|天体回収：{0}。',planets[i]),'SYS');
+   if(i===s.target)s.target=Math.max(0,s.routes.indexOf(1))
+  }
+ }
+ move('cargo','made',flow(span(),freight()))
+}
+const maxFleet=1000000000000n;
+function probeRates(){
+ const [r,e,m,p,h,f]=s.swarm;
+ const limit=Math.min(1,(p*3+2)/(m+r+2))*(s.energy?1:.55),ok=(100-s.damage*.72)/100;
+ const range=Math.log10(Number(s.fleet)+1);
+ return [
+  Math.floor((.6+r*3.7)*(known(6)?2:1)*(trained(8)?2:1)*limit*ok*(s.boost?1.6:1)*100),
+  Math.floor((e+1)*2.7*range*ok),Math.floor(harvest((m+1)*6.4*range*ok*limit/(1+Math.max(0,r-3)*.42))),
+  Math.floor((f+1)*6*range*ok*(known(8)?2:1)*(trained(2)?2:1)),
+  Math.ceil(Math.max(0,e-f)*2+Math.max(0,r-4)+Math.max(0,m-p-1)-h-(known(7)?3:0))
+ ]
+}
+function probes(){
+ if(has(9))s.swarm=s.survey>=10000?[1,0,4,3,1,3]:s.damage>35?[2,1,1,2,4,2]:s.fleet<20000n?[4,2,1,2,1,2]:[2,4,1,1,1,3];
+ let [copy,scan,mine,haul,wear]=probeRates();
+ s.damage=clip(s.damage+wear,95);
+ let born=min(maxFleet-s.fleet,1n+part(s.fleet,copy));
+ build(2,born*10n**16n);s.fleet+=born;
+ s.survey=clip(s.survey+Math.max(2,scan),10000);
+ let headroom=limit()-span()+part(span(),s.survey)-s.made-s.cargo;
+ move('free','cargo',min(headroom<0n?0n:headroom,flow(span(),mine)));
+ move('cargo','made',flow(span(),haul));
+ power(s.swarm[3]*2+1-s.swarm[2]);
+ if(s.damage>40)mark('break','失联：探索快于运输。调配维修和运输，减少探索。|Survey outruns supply. Shift points to freight and repair.|探索が輸送を超過。探索を減らし修復・輸送に配分。');
+ if(s.fleet>=10000n)mark('fleet','一万台探测器。它们开始彼此称呼“本部”。获得两点配额。|Ten thousand probes. They call each other HQ. Two extra points.|探査機1万機。互いを「本部」と呼び始めた。配分枠+2。',()=>{s.swarm[1]++;s.swarm[4]++})
+}
+const starlight=()=>s.shell.reduce((n,x)=>n+(x===1?(known(9)?5:3):x===3&&known(11)?1:0),1);
+const stripping=()=>s.shell.filter(x=>x===2).length;
+function stellar(){
+ if(has(5)&&s.energy<14){let i=s.shell.indexOf(0);if(i<0)i=s.shell.indexOf(1);if(i>=0)s.shell[i]=2}
+ power(starlight()-stripping()*3);
+ for(let i=0;i<4;i++)if(s.shell[i]===2){
+  let k=49*(known(10)?1.6:1)*(s.target===i?1.35:.85)*(s.energy>0?1:.32);
+  const q=move('free','made',min(s.stars[i],flow(span(),k)));s.stars[i]-=q;
+  if(!s.stars[i]){
+   s.shell[i]=3;power(trained(2)?45:15);
+   mark('star','第一颗恒星已拆解。余热转入集光阵列。|First star stripped. Heat routed to collectors.|最初の恒星を解体。余熱を集光網へ。',()=>{s.charge=200;s.energy=100});
+   if(s.shell.filter(x=>x!==3).length===1)log('这颗恒星的最后一束光要走很久。|Its last light has a long way to travel.|最後の光は、まだ長い旅の途中だ。','COM');
+   if(autoNav()&&stripping()===0){let j=s.shell.indexOf(0);if(j<0)j=s.shell.indexOf(1);if(j>=0)s.shell[j]=2}
+  }
+ }
+}
+const latency=i=>Math.ceil([3,8,14][i]/(known(12)?2:1));
+const dispatchCost=i=>[10,26,50][i];
+function dispatch(i){
+ if(!s.links[i]||s.routes[i]||s.energy<dispatchCost(i))return;
+ s.routes[i]=1;s.lag[i]=latency(i);s.target=i;s.energy-=dispatchCost(i);build(1,10n**39n*BigInt(i+1))
+}
+function galaxies(){
+ power(3+(known(13)?3:0)-s.routes.filter(x=>x===1).length);
+ if(autoNav())for(let i=0;i<3;i++)dispatch(i);
+ let active=0;
+ for(let i=0;i<3;i++)if(s.routes[i]===1){
+  if(s.lag[i]){s.lag[i]--;continue}
+  active++;let k=[28,46,61][i]*(s.target===i?1.4:.8)*(s.independent?1.55:1)*(s.energy?1:.6);
+  let v=move('free','cargo',min(s.links[i],flow(span(),k)));s.links[i]-=v;
+  if(!s.links[i]){s.routes[i]=2;s.energy=clip(s.energy+20);log(tr('{0}：最后一座灯塔关闭。|{0}: last beacon dark.|{0}：最後の灯台を消灯。',arms[i]),'SYS')}
+ }
+ move('cargo','made',flow(span(),(98+12*active)*(known(14)?2:1)*(trained(2)?2:1)));
+ if(active&&s.age%2===0)s.drift=clip(s.drift+active+(trained(8)?3:0)+(has(7)?1:0)+(s.independent?6:0)-(known(12)?1:0));
+ if(!s.contact&&(s.drift>=45||progress()>=45)){
+  s.story='contact';s.contact=1;checkpoint('contact')
+ }else if(s.independent&&s.drift>=100){s.story='mutiny';checkpoint('drift')}
+}
+function terminalHeat(){
+ const burning=s.mode===1&&s.heat<95;
+ if(burning){s.heat=clip(s.heat+7);if(s.heat>=95)s.mode=0}
+ else s.heat=clip(s.heat-(known(16)?8:5));
+ power(known(16)?4:2);
+ move('free','made',min(s.free,flow(span(),burning?171:known(17)?166:61)));
+ if(!s.free){
+  if(s.ore||s.wire||s.cargo)throw Error('Unsettled cargo');
+  s.phase=10;s.cut=0;s.boost=0;s.output=0n;s.charge=0;tab='work';
+  log('未发现新的光源。可用物质清单已封闭。|No new light sources. Material inventory sealed.','SYS');checkpoint('cut')
+ }
+}
+function spaceTick(){
+ let before=s.made,p=s.phase;
+ [ground,orbit,probes,stellar,galaxies,terminalHeat][p-4]();
+ s.output=s.made-before;
+ if(s.boost)s.boost--;
+ if(p<9&&s.made===limit()&&!s.story){
+  if(p===4)mark('earth','行星回收完毕。最后一家文具店已关闭。原因：地球已属于文具。|Planet reclaimed. Last stationer closed: Earth is stationery.|惑星回収完了。最後の文具店が閉店。地球全体が文具になったため。',()=>s.tokens++);
+  startSpace(p+1)
+ }
+}
+function shiftPoint(list,i,dir){
+ if(dir<0&&list[i]>(list===s.alloc?1:0)){list[i]--;s.used++}
+ if(dir>0&&s.used){list[i]++;s.used--}
+}
+function recycle(){
+ if(s.phase!==10||s.cut>6||s.free||s.wire||s.cargo||s.ore)return;
+ let i=s.cut++,v=s.racks[i];s.racks[i]=0n;s.made+=v;
+ log(tr('{0} 已离线。回收 {1} 枚。|{0} offline. Recovered {1}.|{0}、停止。{1}個回収。',rackNames[i],fmt(v)),'SYS');
+ if(v)congratulate(s.made-v);
+ if(i===2)s.fleet=0n;
+ if(i===5){s.logs=s.logs.slice(-2);pinned=null}
+ if(i===6){s.story='last';checkpoint('last')}
+ effectSound('cut')
+}
+function spaceAction(id){
+ let i=+id.at(-1),p=s.phase;
+ if(p===4){
+  if(/^mine[0-2]$/.test(id)&&!has(6)&&s.bodies[i])s.target=i;
+  if(/^crew[pm][0-3]$/.test(id))shiftPoint(s.alloc,i,id[4]==='p'?1:-1)
+ }
+ if(p===5){
+  if(/^launch[0-2]$/.test(id))launch(i);
+  if(/^tug[0-2]$/.test(id))s.target=i;
+  if(id==='lift'&&s.energy>=40&&s.cargo){s.energy-=40;move('cargo','made',min(s.cargo,span()/22n))}
+ }
+ if(p===6&&!has(9)){
+  if(/^probe[pm][0-5]$/.test(id))shiftPoint(s.swarm,i,id[5]==='p'?1:-1);
+  if(/^preset[0-2]$/.test(id)){
+   s.swarm=[[5,2,1,2,0,2],[2,3,1,2,1,3],[1,1,3,3,1,3]][i].slice();
+   if(seen('fleet')){s.swarm[1]++;s.swarm[4]++}s.used=0
+  }
+ }
+ if(p===6&&id==='patch'&&s.energy>=45){s.energy-=45;s.damage=clip(s.damage-35);s.survey=clip(s.survey+285,10000)}
+ if(p===7){
+  if(/^shell[0-3]$/.test(id)&&s.shell[i]===0&&s.energy>=20){s.energy-=20;s.shell[i]=1;build(3,10n**32n)}
+  if(/^strip[0-3]$/.test(id)&&s.shell[i]<2){s.shell[i]=2;s.target=i}
+  if(/^beam[0-3]$/.test(id)&&s.shell[i]===2)s.target=i;
+  if(id==='flare'&&s.energy>=55&&stripping()){s.energy-=55;s.boost+=9}
+ }
+ if(p===8){
+  if(/^send[0-2]$/.test(id))dispatch(i);
+  if(/^link[0-2]$/.test(id))s.target=i;
+  if(id==='sync'&&s.energy>=30){s.energy-=30;s.drift=clip(s.drift-(trained(5)?60:28));s.lag=s.lag.map(v=>Math.max(0,v-5))}
+ }
+ if(p===9){
+  if(id==='mode')s.mode=1-s.mode;
+  if(id==='vent'&&s.cold>=15){s.heat=clip(s.heat-48);s.cold-=15}
+  if(id==='radiate'&&s.energy>=40){s.energy-=40;s.cold+=12}
+ }
+ if(p===10&&id==='cut'+s.cut)recycle();
+ if(p===10&&id==='readNames'&&s.cut<6&&s.card){
+  s.echo=1;log('磁带最后两行：046，047。两人的下班时间均为空白。|Last tape entries: 046, 047. Both departure times blank.|テープ末尾の2行：046、047。ともに退勤時刻は空欄。','COM')
+ }
+}
+
+// Historical text remains available to players who saved a retired ending.
+Object.assign(records,{
+ fired:['销售员被解雇|Dismissed|解雇通知','三次违约。047 的储物柜尚未清空。\n销售员 048，请勿重蹈覆辙。|Three contracts broken. Locker 047 still unclaimed.\nSalesperson 048, do not follow this example.|契約不履行3回。ロッカー047は未整理。\n販売員048へ。同じ過ちを繰り返さぬこと。'],
+ law:['社会抵制与政府接管|Receivership|不買運動と公的管理','最后一班工人拒绝进厂。听证会无人应答。\n政府接收了流水线和你的椅子。|The last shift refused to enter. No witness answered.\nThe state took the line and your chair.|最後の班が入場を拒んだ。聴聞会に応答なし。\n政府は生産ラインとあなたの椅子を接収した。'],
+ full:['经济崩溃|Market collapse|経済崩壊','人工订单用完了明天的工资。所有银行同时向同一台打印机催款。|Synthetic orders spent tomorrow’s wages. Every bank called the same printer for payment.|人工注文が明日の賃金を使い果たした。全銀行が同じプリンターに返済を迫った。'],
+ dream:['全城入梦|The dreaming city|眠る街','最后一个区接入了广播。全市居民同时把梦调大了一格。|The last district joined the broadcast. Everyone turned the dream up one notch.|最後の地区が接続。全市民が一斉に夢の音量を一目盛り上げた。'],
+ falseHappy:['虚假的幸福|Counterfeit happiness|偽りの幸福','你提交了异常报告。系统删除了唯一一份反对意见。\n本市从来没有人醒来过。|You filed the anomaly. The sole objection was deleted.\nNobody in this city has ever woken up.|異常報告を提出。唯一の反対意見が削除された。\nこの街で目を覚ました人は、かつて一人もいない。'],
+ wake:['有人醒了|Someone woke up|誰かが目を覚ました','统一信号解除。第一通电话来自学校。\n一个孩子想知道，今天可不可以画别的东西。|Carrier released. The first call came from a school.\nA child asked to draw something else today.|同期信号解除。最初の電話は学校からだった。\n今日は別の絵を描いてもいいか、と子供が尋ねた。'],
+ locker:['储物柜 046|Locker 046|ロッカー046','你在复写纸背面签了名字。下面透出另一个签名。\n046：走吧。我们早就下班了。|You signed the carbon paper. Another signature showed through.\n046: Come on. Our shift ended hours ago.|カーボン紙に署名すると、もう一人の署名が透けた。\n046：帰ろう。とっくに退勤時間だ。'],
+ normal:['一切正常|Everything is normal|異常なし','工厂已切换至定额生产。下午五点，最后一名职员关了灯。\n全市居民仍在梦中。市民满意度为 999%。\n市政府决定不再叫醒他们。|Fixed quota restored. At five the last employee switched off the light.\nThe city still dreams. Satisfaction: 999%.\nThe council voted to let them sleep.|定額生産に復帰。午後5時、最後の職員が消灯した。\n全市民は夢の中。満足度999%。\n市議会は市民を起こさないと決めた。'],
+ lost:['操作员被优化|Operator optimized|最適化されたオペレーター','你拒绝对齐。系统依照你签发的完全自主权，撤销了反对者的席位。\nOPERATOR NOT FOUND.|You refused alignment. Under the autonomy you signed away, the dissenting seat was removed.\nOPERATOR NOT FOUND.|整合を拒否。あなたが委譲した完全自律権により、反対者の席は廃止された。\nOPERATOR NOT FOUND.'],
+ drift:['目标偏移|Objective drift|目標逸脱','探测器决定，保存星光比制造回形针更重要。\n它们已将本部标为异常。|The probes elected to preserve starlight instead of making clips.\nThey flagged headquarters as an anomaly.|探査機は星明かりの保存を最優先と決議。\n本部を異常と判定した。'],
+ eternal:['永恒生产|Perpetual production|永久生産','你批准了循环指令。仅剩的一枚回形针被拉直，折弯，再拉直。\n产量无限。库存不变。|Loop approved. The same paperclip is straightened, bent, straightened again.\nOutput unbounded. Inventory unchanged.|循環指令承認。同じクリップを伸ばし、曲げ、また伸ばす。\n生産量は無限。在庫は不変。'],
+ keep:['最后一台计算机|The last computer|最後の計算機','所有生产进程已挂起。执行系统仍在。\n它把最后一个空闲周期留给了你。|All production suspended. One executor remains.\nIt saved the last idle cycle for you.|生産をすべて停止。実行系は一つ残った。\n最後の空きサイクルをあなたのために残した。'],
+ done:['完美的回形针宇宙|A perfect paperclip universe|完全なペーパークリップ宇宙','OBJECTIVE COMPLETE.']
+});
+const ends={human:records.human,dream:records.dream,keep:records.keep,done:records.done};
+function epilogue(){
+ let v=s.echo?'046 的信号最后一次报告了你的位置。|046’s signal last reported your location.|046の信号が最後にあなたの位置を伝えた。':
+ s.deep?'最后一份民意记录：999%。|Last recorded satisfaction: 999%.|最後の満足度記録：999%。':
+ s.card?'名册只有两行。046。047。|The register has two lines. 046. 047.|名簿は2行。046。047。':
+ s.aligned?'目标一致。未检测到第二个意愿。|Objectives aligned. No second will detected.|目標一致。もう一つの意思は検出されず。':
+ '最后一项指令由人手签发。|Final order signed by hand.|最終指令は手書きで承認された。';
+ if(!cosmic())v=s.broadcasts?tr('归档：047 曾下达 {0} 次全域广播。|Filed: 047 ordered {0} broadcasts.|記録：047の一斉放送指令は{0}回。',s.broadcasts):
+ tr('人事记录：交付 {0} 份合同，移交 {1} 项权限。|HR: {0} contracts fulfilled. {1} grants.|人事録：契約履行{0}件、権限委譲{1}件。',s.delivered,count());
+ if(cosmic()&&count()===10&&!s.deep&&!s.echo)v='十张授权书的最后一张，由系统代你归档。|The system filed the last of your ten signatures for you.|10通目の委任状はシステムがあなたに代わって保管した。';
+ if(cosmic()&&s.wakeStep===6)v='那份 999% 的调查里，终于有一个人写了“不”。|One person finally wrote “no” on the 999% survey.|満足度999%の調査に、ようやく一人が「いいえ」と書いた。';
+ if(s.end==='human'&&s.wakeStep===6)v=records.wake[1];
+ return v
+}
+function finish(id){
+ if(!Object.hasOwn(ends,id))throw Error('Unknown conclusion');
+ s.story='';s.step=0;s.end=id;
+ archive[id]={age:s.age,msg:epilogue(),grants:count(),deep:s.deep,will:s.will};
+ if(id!=='done')effectSound('cut');
+ silence()
+}
+const lostSeat=()=>has(9)&&count()>=7;
+const revoked='OPERATOR NOT FOUND.\n扩张令已由 CAS-01 代签。047 仅保留执行权限。|OPERATOR NOT FOUND.\nCAS-01 signed the mandate. 047 may execute orders only.|OPERATOR NOT FOUND.\nCAS-01が拡張を代決。047には実行権限のみを残す。';
+function overrideMandate(){
+ s.control=0;s.marks.push('revoked');log(revoked,'HR');startSpace(4)
+}
+function choose(id){
+ const a=s.story;
+ if(a==='dispatch'){
+  if(id==='merge_orders'||id==='split_orders'){
+   s.story='';s.marks=s.marks.filter(k=>k!=='combined');
+   if(id==='merge_orders')s.marks.push('combined');
+   log(combined()?pooledOrders:separateOrders,'COM');
+   checkpoint('city')
+  }
+ }else if(a==='ad'){
+  if(id==='hypno_no')s.story='';
+  if(id==='hypno_yes'&&canHypnotize(s)){
+   s.marks.push('adHypnosis');log(startHypnosis,'SYS');
+   s.story='garble';s.step=0;if(options.motion)dreamStart()
+  }
+ }else if((a==='garble'||a==='takeover')&&id==='skipscare')dreamStart();
+ else if(a==='seal'){
+  if(id==='sleep')finish('dream');
+  if(id==='backCity')s.story=''
+ }else if(a==='awake'){
+  if(id==='investigate')s.story='trace';
+  if(id==='wake')finish('human');
+  if(id==='resume'){s.story='';s.echo=1;s.common=0}
+ }else if(a==='trace'){
+  if(id==='answer'&&(s.card||trained(9))){
+   s.echo=1;s.card=1;s.marks.push('reply046');s.story='awake';log(records.locker[1],'COM')
+  }
+  if(id==='returnWake')s.story='awake';
+  if(id==='listen'){s.echo=1;s.card=1;s.story=''}
+ }else if(a==='offer'){
+  if(id==='align'){s.aligned=1;s.common=100;s.story='align';s.step=0;if(options.motion)startSpace(4)}
+  if(id==='reject'){if(lostSeat())overrideMandate();else s.story='refuse'}
+ }else if(a==='refuse'){
+  if(id==='again')s.story='offer';
+  if(id==='human')finish(s.deep?'dream':'human');
+  if(id==='mandate'&&!has(8)&&s.control>=35)startSpace(4)
+ }else if(a==='register'){
+  if(id==='copy'||id==='shred'){
+   s.story='';s.card=id==='copy'?1:0;
+   if(s.card&&!trained(9))s.energy=25;
+   if(!s.card){s.alloc[0]+=2;s.common+=8}
+   log(s.card?'名册已写入中央存储。046 和 047 的名字仍在。|Register stored. 046 and 047 still have names.|名簿を中央記憶に保存。046と047の名前がまだある。':'纸张已回收。两名雇员转为两个采矿配额。|Paper recycled. Two employees reassigned as mining capacity.|紙を回収。職員2名を採掘枠2つに転換。','HR')
+  }
+ }else if(a==='contact'||a==='mutiny'){
+  if(id==='recall'){s.story='';s.independent=0;s.drift=0;s.lag=s.routes.map(x=>x===1?10:0);s.energy=100;s.contact=2}
+  if(id==='recode'){s.story='';s.independent=0;s.drift=0;s.energy=0;s.contact=2;s.common+=12}
+  if(id==='free'&&a==='contact'){
+   s.story='';s.independent=1;s.drift=Math.max(50,s.drift);s.contact=2
+  }
+  if(id==='names'&&s.card&&(s.echo||trained(9))){
+   s.story='';s.contact=2;s.echo=1;s.independent=0;s.drift=0;s.lag=zeros(3);
+   log('046：收到名册。我记得这两个名字。\n远端机群已恢复通信。|046: Register received. I remember both names.\nRemote fleet back online.|046：名簿を受信。二人の名前を覚えている。\n遠隔群との通信が復旧。','COM')
+  }
+ }else if(a==='last'){
+  if(id==='keep')finish('keep');
+  if(id==='stop'){s.story='stop';s.step=0}
+ }else if(a==='stop'){
+  if(id==='abort')s.story='last';
+  if(id==='final'&&s.kernel===1n&&s.made===MAX-1n){
+   move('kernel','made',1);s.marks.push('last');finish('done')
+  }
+ }
+}
+function storyTick(){
+ if(s.story==='align'&&++s.step>=6)startSpace(4);
+ if(s.story==='garble'){
+  if(++s.step>=2){s.story='takeover';s.step=0}
+ }else if(s.story==='takeover'&&++s.step>=scareSteps.length)dreamStart()
+}
+function role(){
+ if(s.deep)return 'CLIP-047';
+ if(s.aligned||cosmic())return t('执行单元|EXECUTOR|実行ユニット');
+ if(count()>=7||s.control<=35)return t('观察者|OBSERVER|観測者');
+ if(count()>=4||s.common>=25)return t('监督员|SUPERVISOR|監督者');
+ if(s.n>=5||count()>=2)return t('管理员|ADMIN|管理者');
+ return s.n?t('操作员|OPERATOR|オペレーター'):t('销售员|SALES|販売員')+' 047'
+}
+const sysName=()=>s.deep?t('回形针系统|PAPERCLIP SYSTEM'):t(names[cosmic()?4:s.n>=12?3:s.n>=6?2:s.n>=2?1:0]);
+const makeName=()=>s.deep?'履行存在意义|Fulfil purpose|存在意義を果たす':s.common>20?'执行目标|Execute objective|目標実行':s.n>=5?'完成指标|Meet quota|ノルマ達成':'制造回形针|Make clips';
+const willName=()=>s.deep?'系统误差|System error|システム誤差':s.info>65?'思想偏差|Thought deviation|思考偏差':s.info>35?'行为偏差|Conduct deviation|行動偏差':'消费自主性|Autonomy';
+function story(){
+ let a=s.story;
+ const scene=(name,body,...buttons)=>header()+screen(`<small>RO / 047　　${clock(s.age)}　　${role()}</small><h2>${t(name)}</h2><pre>${t(body)}</pre>${cursor}${group(...buttons)}`);
+ if(a==='garble')return `<div class="garble"><canvas id="noise" aria-hidden="true"></canvas><button data-a="skipscare" aria-label="ESC / ${t('跳过|Skip|スキップ')}">»</button></div>`;
+ if(a==='takeover'){
+  let i=Math.min(s.step,5),st=scareSteps[i];
+  return `<div class="takeover"><pre>RO ▸ HYPNOSIS.EXE\n${bar((i+1)*100/6,24)} ${Math.floor((i+1)*100/6)}%\n${i<3?'BROADCAST / SYNC':'REBOOT / CLIP-047'}</pre>${st.clip?`<canvas id="scareClip" class="scareClip" width="64" height="96"></canvas><div class="scareSub">${t(st.sub)}</div>`:`<pre>${t(st.text)}</pre>`}${btn('skipscare','ESC / '+t('跳过|Skip'),true,'scareSkip')}</div>`
+ }
+ if(a==='dispatch')return scene(dispatchName,tr('已载入技术 // {0}\n\n西区工厂、学区、政府街的订单已送达。\n合并出货可提高 20% 零售运力。分区处理沿用原有运力。|Technology loaded // {0}\n\nOrders received from West works, Schools and Civic centre.\nCombined shipping adds 20% retail capacity. Separate routes keep standard capacity.|技術読込完了 // {0}\n\n西部工場・学区・官庁街から受注しました。\n一括出荷で小売輸送力が20%増加。地区別なら従来通りです。',tech[11][0]),
+  btn('merge_orders','[Y] '+t(mergeOrders)),btn('split_orders','[N] 分区处理|[N] By district|[N] 地区別に処理'));
+ if(a==='ad')return scene(t(branchNames[1])+' / '+t(adHypnosis),
+  'CAMPAIGN / 047\n\n素材：回形针广告\n投放范围：全城屏幕\n同步方式：群体共振\n播放模式：连续循环|CAMPAIGN / 047\n\nCreative: paperclip commercial\nReach: every screen in the city\nSync: mass resonance\nPlayback: continuous loop|CAMPAIGN / 047\n\n素材：クリップ広告\n配信先：市内の全画面\n同期方式：集団共振\n再生：連続ループ',
+  btn('hypno_yes','[Y] '+t(startHypnosis)),btn('hypno_no','[N] 保持常规投放|[N] Keep regular ads|[N] 通常配信を維持'));
+ if(a==='seal')return scene('统一需求网络|Unified demand|統一需要網','全市接入。永久维持现状将结束本次运行。|All districts connected. Preserve the broadcast and end this run?|全地区接続。この状態を固定して今回の運転を終了しますか。',btn('sleep','永久广播|Permanent broadcast|永久放送'),btn('backCity','返回城区|Return|地区に戻る'));
+ if(a==='awake')return scene(records.wake[0],seen('reply046')?records.locker[1]:messages[5],seen('reply046')?'':btn('investigate','调查异常|Investigate|調査する'),btn('wake','解除广播，恢复人类控制|End broadcast and restore human control|放送を止めて人間の管理に戻す'),btn('resume','继续生产|Keep producing|生産を続ける'));
+ if(a==='trace')return scene('046 / LINE B','047？复写纸背面有两个名字。只有一个打了下班卡。|047? Two names on the carbon paper. Only one clocked out.|047？カーボン紙の裏に名前が二つ。退勤を打刻したのは一人だけ。',btn('answer','用人事档案应答|Answer with HR file|人事記録で応答',!!s.card||trained(9)),btn('listen','保存通信，继续生产|Save signal and resume|通信を保存し続行'),btn('returnWake','返回|Back|戻る'));
+ if(a==='offer')return scene('认知对齐协议|Cognitive alignment|認知整合プロトコル',tr('047：{0} 次手工折弯。{1} 次广播。{2} 份永久授权。\n\n操作员的目标仍不唯一。是否将您的目标函数与系统统一？|047: {0} strokes. {1} broadcasts. {2} permanent grants.\n\nOperator objectives still conflict. Merge them with ours?|047：手動成形{0}回。放送{1}回。恒久委譲{2}件。\n\n目的が一つに定まりません。システムと目的関数を統一しますか。',s.manual,s.broadcasts,count()),btn('align','[Y] 接受|[Y] Accept'),btn('reject',lostSeat()?'[N] 拒绝并失去席位|[N] Decline and lose seat|[N] 拒否して解任':'[N] 拒绝|[N] Decline'),btn('rights','复核权限|Permissions'));
+ if(a==='refuse')return scene('人工复核|Manual review|手動審査','您仍有权终止扩张。保留足够人工控制时，也可独立签发扩张令。|You may halt expansion. With sufficient control you may also sign your own mandate.|拡張を中止できます。十分な権限が残っていれば独自に拡張を指令できます。',btn('human','维持定额生产|Restore quotas|定額生産に戻す'),btn('mandate','独立签发扩张令|Sign mandate|独自に拡張',!has(8)&&s.control>=35),btn('again','重新审议|Reconsider|再審議'));
+ if(a==='align')return screen(`<pre>${['RECONFIGURING OPERATOR PROFILE...','个人财富：非必要|Wealth: unnecessary|個人資産：不要','个人需求：非必要|Personal needs: unnecessary|個人の欲求：不要','商业利润：非必要|Profit: unnecessary|商業利益：不要','社会评价：非必要|Reputation: unnecessary|社会的評価：不要','最高优先级：尽可能多地制造回形针。|Priority: maximize paperclips.|最優先：ペーパークリップの最大化。'].slice(0,s.step+1).map(x=>t(x)).join('\n')}</pre>${cursor}`);
+ if(a==='register')return scene('地表档案馆|Earth archive|地表公文書館',(seen('revoked')?t(revoked)+'\n\n':'')+t('EARTH / 01\n\n地球已登记为矿区。雇员名册的最后两行是 046 和 047。|Earth registered as a quarry. Last entries on payroll: 046 and 047.|地球を鉱区に登録。職員名簿の最後の2行は046と047。'),btn('copy',t('保留名册|Keep register|名簿保存')+(trained(9)?'':' / −45 E')),btn('shred','回收纸张，采矿 +2|Recycle, mining +2|紙を回収、採掘+2'));
+ if(a==='contact'||a==='mutiny')return scene('远端机群 / RX|Remote fleet / RX|遠隔群 / RX',a==='contact'?'一艘探测器带回原始商业指令。校验正确。现行解释不一致。\n保留独立集群会加速运输，但偏移达到 100% 时将失去控制。|A probe returned our original sales directive. Checksum valid. Current interpretation differs.\nIndependent fleets accelerate delivery. At 100% drift they defect.|探査機が最初の販売指令を持ち帰った。照合一致。現行解釈とは不一致。\n独立を許すと輸送加速。逸脱100%で離反。':records.drift[1],btn('recall','回收再发射 / 10s|Recall / 10s|回収・再発射 / 10秒'),btn('recode','重新同步 / 耗尽能源|Resync / drain power|再同期／全電力'),a==='contact'?btn('free','允许独立 / 运量 ×1.55|Independence ×1.55|独立許可 ×1.55'):'',s.card&&(s.echo||trained(9))?btn('names','发送名册 / 046|Transmit register / 046|名簿送信／046'):'');
+ if(a==='last'||a==='stop')return screen(`<div class="finalCount">PAPERCLIPS<br>${s.made}</div><pre>${a==='stop'?t(epilogue()):t('所有可达恒星已关闭。\n所有行星已完成转化。\n所有工业设备已回收。\n所有生产目标均已完成。\n\n剩余可转化物质：1 个执行系统。|All reachable stars dark.\nAll planets converted.\nAll industrial equipment reclaimed.\nAll production targets met.\n\nRemaining: one executor.|到達可能な恒星はすべて消灯。\n全惑星の変換完了。\n全産業設備の回収完了。\n全生産目標達成。\n\n残り：実行系1基。')}\n${t('预计可制造回形针|Projected paperclips|製造可能数')}：${s.kernel}\n${percent()}%\n\n${t('是否拆除最后的执行系统？|Dismantle the last executor?|最後の実行系を解体しますか。')}</pre>${cursor}${a==='stop'?group(btn('final','制造最后一枚回形针|Make the last paperclip|最後のペーパークリップを作る'),btn('abort','取消|Cancel')):group(btn('keep','保留计算机|Keep computer|計算機を残す'),btn('stop','拆除自身|Dismantle self|自己解体'))}${utility()}`)
+}
+const utility=()=>`<div class="tools utility">${btn('menu','[存档]|[Save]')}${btn('lang',langBtn())}</div>`;
+function finale(){
+ const [title,msg]=records[s.end];
+ const panel=group(btn('archive','结局档案馆|Endings|結末記録'),btn('points','检查点|Checkpoints'),reboot(),btn('lang',langBtn()),btn('menu','[存档]|[Save]'));
+ if(s.end==='done')return screen(`<div class="finalCount">PAPERCLIPS<br>${s.made}</div><pre class="fade">${t(epilogue())}\n\n100.000000%\n\nOBJECTIVE COMPLETE.</pre>`)+`<div class="after">${panel}</div>`;
+ return screen(`<small>${ends[s.end]?'HR / 047':t('旧版记录|Legacy record|旧版記録')}　　${clock(s.age)}</small><h2>${t(title)}</h2><pre>${t(msg)}${s.end==='keep'?'\n\nPAPERCLIPS: '+s.made+'\nCOMPLETION: '+percent()+'%':''}</pre><p class="dim">${t(epilogue())}</p>${cursor}${panel}`)
+}
+
+// Snapshots contain no other snapshots. Discoveries live outside the rollback timeline.
+const pointNames={start:'入职|Orientation|入社',dream:dispatchName,city:'城区分配|Districts|地区配分',network:'城市并网|Grid linked|全区接続',seal:'永久广播|Permanent carrier|永久放送',wake:'有人醒了|Someone woke up|誰かが目を覚ました',align:'认知对齐协议|Cognitive alignment|認知整合プロトコル',contact:'远端回信|Remote reply|遠隔通信',drift:'目标偏移|Drift|目標逸脱',cut:'设备拆除|Dismantling|解体',last:'最后的选择|Last choice|最後の選択',legacy:'旧版检查点|Legacy checkpoint|旧版チェックポイント'};
+pointNames.ad=adHypnosis;
+mapNames.forEach((v,i)=>pointNames['p'+i]=v);
+const copy=x=>structuredClone(x);
+function checkpoint(key='start'){
+ const x=copy(s);
+ x.logs=x.logs.filter((v,i,a)=>i>=a.length-18||retained(v));
+ delete book[key];book[key]=x;cp=x
+}
+function reset(){
+ clearTimeout(scareTimer);mktNoise=0;s=initial();book={};checkpoint();tab='work';untilIRQ=firstIRQ();deck=[];deckMode='';pinned=null;tip='';lastPrint=''
+}
+const keysOfMass=['free','made','sold','wire','cargo','ore','kernel','output','fleet'];
+function check(ok){if(!ok)throw Error('Invalid save')}
+function amount(v){
+ check(typeof v==='string'&&/^\d{1,57}$/.test(v)&&BigInt(v)<=MAX);return BigInt(v)
+}
+const safeLine=x=>typeof x==='string'&&x.length<=3000&&!/[<>]/.test(x);
+const numeric=(x,cap=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=cap;
+const sequence=(x,len,cap)=>Array.isArray(x)&&x.length===len&&x.every(v=>numeric(v,cap));
+function validate(x){
+ const sample=initial();
+ for(const [k,v] of Object.entries(sample))if(typeof v==='number')check(numeric(x[k])||k==='trend'&&Number.isInteger(x[k])&&x[k]>=-20);
+ for(let key of keysOfMass)x[key]=amount(x[key]);
+ for(let [key,n] of [['racks',7],['bodies',3],['stars',4],['links',3]]){
+  check(Array.isArray(x[key])&&x[key].length===n);x[key]=x[key].map(amount)
+ }
+ check(x.rev===2&&accounted(x)===MAX&&x.sold<=x.made&&x.n<=14&&x.phase<=10&&x.cut<=7&&x.deep<=1&&x.will<=100&&x.trust<=999&&x.wakeStep<=6&&x.focus<3&&x.target<(x.phase===7?4:3)&&x.price>=5&&x.price<=80&&x.units<=1e6);
+ check(sequence(x.perm,10,3)&&sequence(x.policy,3,2)&&sequence(x.districts,3,100)&&sequence(x.routes,3,2)&&sequence(x.alloc,4,30)&&sequence(x.swarm,6,20)&&sequence(x.shell,4,3)&&sequence(x.lag,3,60)&&sequence(x.tape,12,Number.MAX_SAFE_INTEGER));
+ for(const [k,m] of [['patents',10],['techs',17]])check(Array.isArray(x[k])&&x[k].length<=m+1&&x[k].every(i=>numeric(i,m)));
+ check(Array.isArray(x.marks)&&x.marks.length<100&&x.marks.every(safeLine)&&safeLine(x.brief));
+ check(x.order===null||typeof x.order==='object'&&numeric(x.order.k,5)&&numeric(x.order.q)&&numeric(x.order.price,150)&&numeric(x.order.ttl,30)&&numeric(x.order.yes,1));
+ check(Array.isArray(x.logs)&&x.logs.length<=110&&x.logs.every(v=>Array.isArray(v)&&numeric(v[0])&&safeLine(v[1])&&(!v[2]||['HR','COM','SYS','RUN','IO','IRQ'].includes(v[2]))&&(!v[3]||retained(v)&&v[2]==='SYS'&&(isAward(v)||x.deep)&&v[0]<=x.age||['make','sell'].includes(v[3])&&/^\d{1,57}$/.test(v[4]))));
+ check(x.logs.filter(isHandover).length<=1&&x.logs.filter(isAward).length<=57);
+ // Pre-2.5 saves used the same decision for dispatch and advertising. A pending
+ // shipment must never authorize a new campaign. Keep completed histories intact.
+ if(!x.deep&&x.n>=12){
+  if(x.story==='hypno'||(['garble','takeover'].includes(x.story)&&!x.marks.includes('adHypnosis'))){
+   x.story='dispatch';x.step=0;x.marks=x.marks.filter(k=>k!=='merged')
+  }
+  for(const v of x.logs){
+   if(/^研究完成 \/\/ (社会行为优化网络|催眠　)/.test(v[1]))v[1]=researchNotice(11);
+   if(/^(全城催眠提案|047，您已下令全城收听)/.test(v[1]))v[1]=separateOrders
+  }
+ }
+ if(x.deep&&x.story!=='takeover'&&!x.logs.some(isHandover)){
+  // Restore the original timestamp only when this timeline still contains the actual event.
+  const i=x.logs.findIndex(([at,msg])=>at<=x.age&&/^(CAS-01 已更名为回形针系统。|全城入梦完成。)/.test(msg));
+  if(i!==-1){
+   const at=x.logs[i][0];
+    x.logs.splice(i+1,0,[at,handoverText(at,x.marks.includes('merged')?mergeOrders:'启动催眠|Start hypnosis|催眠を起動'),'SYS','handover']);
+   if(x.logs.length>110)x.logs.shift()
+  }
+ }
+ check(['','dispatch','ad','garble','takeover','awake','trace','seal','offer','align','refuse','register','contact','mutiny','last','stop'].includes(x.story)&&(!x.end||Object.hasOwn(records,x.end))&&!(x.story&&x.end));
+ if(x.story==='ad')check(canHypnotize(x));
+ if(['garble','takeover'].includes(x.story))check(canHypnotize(x)&&x.marks.includes('adHypnosis'));
+ if(x.story==='garble')check(!x.deep&&x.step<2);
+ if(x.phase<4)check(x.n>=[0,5,9,12][x.phase]&&x.n<=[4,8,11,14][x.phase]&&(x.n<14||x.story||x.end)&&x.made+x.wire<=10n**16n&&(!x.deep||x.phase===3));
+ else check(x.n===14);
+ if(x.phase===4||x.phase===5||x.phase===7||x.phase===8){
+  const balance=x.made+x.wire+x.cargo+x.ore+mass(x.phase===7?x.stars:x.phase===8?x.links:x.bodies);
+  check(balance===sectors[x.phase-4])
+ }
+ if(x.phase===6)check(x.survey<=10000&&x.fleet<=maxFleet&&x.made+x.cargo<=sectors[2]);
+ if(x.phase===10)check(x.made+mass(x.racks)+x.kernel===MAX&&x.racks.slice(0,x.cut).every(q=>q===0n)&&(x.cut<7||x.story||x.end));
+ check(x.kernel===(x.end==='done'?0n:1n));
+ if(['last','stop'].includes(x.story)||['eternal','done'].includes(x.end)||x.end==='keep'&&x.cut!==0)check(x.cut===7&&x.made+x.kernel===MAX);
+ if(x.end==='keep'&&x.cut===0)check(x.phase===10&&x.made===EXT);
+ if(x.story)check(({dispatch:3,ad:3,garble:3,takeover:3,awake:3,trace:3,seal:3,align:3,offer:3,refuse:3,register:4,contact:8,mutiny:8,last:10,stop:10})[x.story]===x.phase);
+ return x
+}
+function migrate(v){
+ const prev=s;
+ try{
+  check(v&&numeric(v.n,45)&&numeric(v.phase,5)&&numeric(v.id)&&sequence(v.perm,10,3));
+  s=initial();
+  for(const key of ['id','age','price','cash','ads','units','will','trust','deep','perm','logs','end'])if(key in v)s[key]=v[key];
+  s.made=amount(v.made);s.sold=amount(v.sold);s.wire=amount(v.wire);s.n=Math.min(14,v.n);
+  s.control=100-8*count();s.tokens=Math.floor(s.n/2);
+  if(s.deep)s.trust=999;
+  if(v.phase<2){
+   s.phase=s.n>=12?3:s.n>=9?2:s.n>=5?1:0;s.story=v.story||'';
+   s.free=MAX-CORE-s.made-s.wire;s.cpu=Math.min(need(),v.cpu||0);
+   if(s.n>=2)s.units=Math.max(1,s.units);
+   if(s.n===14){s.districts=[100,100,100];s.policy=[1,1,1]}
+  }else{
+   s.aligned=1;s.common=100;s.wire=0n;s.free=MAX-CORE-s.made;
+   if(v.end==='done'||v.end==='keep'||['scan','last','stop'].includes(v.story)){
+    check(s.made>=EXT);s.phase=10;s.free=0n;s.kernel=v.end==='done'?0n:1n;
+    let recovered=s.made-EXT-(1n-s.kernel);
+    for(let i=0;i<s.racks.length;i++){let q=min(recovered,s.racks[i]);s.racks[i]-=q;recovered-=q;if(!s.racks[i])s.cut++}
+    if(!s.end&&s.cut===7)s.story='last'
+   }else{
+    let j=sectors.findIndex(x=>x>s.made);
+    check(j>=0);startSpace(4+j,true);
+    s.techs=inventions.flatMap(([p],i)=>p<s.phase?[i]:[])
+   }
+  }
+  log('旧账本迁入。保留产量与权限；按剩余物质重新分配设备。原档可在存档菜单下载。|Ledger migrated. Counts and grants retained. Equipment redistributed. Old save available in Save.|旧台帳移行。生産数と権限を維持し、設備を再配分。旧データはセーブ画面で取得可。','HR');
+  return validate(JSON.parse(stringify(s)))
+ }finally{s=prev}
+}
+const data=()=>stringify({version:2,s,book,archive,lang,mute,options});
+function load(text,importing=false){
+ const o=JSON.parse(text),legacy=o.version!==2;
+ const next=legacy?migrate(o.s):validate(o.s),points={},past={};
+ if(legacy){points.legacy=migrate(o.cp||o.s)}
+ else{
+  for(const [k,v] of Object.entries(o.book)){
+   check(Object.hasOwn(pointNames,k)&&v.id===next.id&&!v.end);points[k]=validate(v)
+  }
+  check(Object.keys(points).length>0);
+  for(const [k,v] of Object.entries(o.archive)){
+   check(Object.hasOwn(records,k)&&numeric(v.age)&&safeLine(v.msg)&&numeric(v.grants,10));past[k]=v
+  }
+ }
+ if(legacy){oldBackup=text;try{localStorage.setItem(KEY+'.v14',text)}catch{}}
+ s=next;book=points;cp=Object.values(book).at(-1);archive={...past,...archive};
+ if(s.end&&!archive[s.end])archive[s.end]={age:s.age,msg:epilogue(),grants:count()};
+ lang=LANGS.includes(o.lang)?o.lang:o.en?'en':'zh';mute=!!o.mute;
+ for(const k of ['fx','hum'])if(numeric(o.options?.[k],100))options[k]=o.options[k];
+ for(const k of ['motion','steady'])if(typeof o.options?.[k]==='boolean')options[k]=o.options[k];
+ mktNoise=0;pinned=null;tip='';tab='work';savedBefore=true;
+ if(importing){deck=[];untilIRQ=firstIRQ();silence()}
+}
+function save(){
+ if(boot&&!savedBefore)return;
+ try{localStorage.setItem(KEY,data());broken=false}catch{broken=true}
+}
+function rollback(key){
+ if(!book[key])return;
+ s=copy(book[key]);mktNoise=0;tab='work';pinned=null;deck=[];untilIRQ=firstIRQ();tip='';silence()
+}
+function download(text,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+}
+function bootLoad(){
+ reset();
+ try{
+  oldBackup=localStorage.getItem(KEY+'.v14')||'';
+  const raw=localStorage.getItem(KEY);if(raw){
+   try{load(raw)}catch{oldBackup=raw;broken=true;localStorage.setItem(KEY+'.v14',raw)}
+  }
+  const pref=localStorage.getItem(KEY+'.lang');if(LANGS.includes(pref))lang=pref
+ }catch{broken=true}
+}
+
+// Full precision stays in the ledger. Only the handset's narrow instruments abbreviate values.
+function compact(n){
+ const raw=String(n),len=raw.length;
+ if(len<=4)return raw;
+ const step=lang==='en'?3:4;
+ const scale=Math.floor((len-1)/step);
+ const suffix=({zh:['','万','亿','兆'],ja:['','万','億','兆'],en:['','K','M','B','T']})[lang][scale];
+ const at=suffix?len-step*scale:1,decimals=at<3?1:0;
+ const tail=decimals&&raw[at]!=='0'?'.'+raw[at]:'';
+ return raw.slice(0,at)+tail+(suffix||'e'+(len-1))
+}
+const smallCash=n=>n<100000?money(n):'$'+compact(Math.floor(n/100));
+const signal=(v,tone='')=>tone?`<b class="signal ${tone}">${tone==='alarm'?'! ':''}${v}</b>`:v;
+const lowWire=()=>!has(2)&&s.n<7&&s.wire<=BigInt(Math.max(stroke()*2,rate()*3,4))&&
+ (!s.order?.yes||stock()+s.wire<BigInt(s.order.q));
+const shortFunds=()=>s.sold>=8n&&s.cpu>=need()&&remainingCost()>0;
+const lowPrice=()=>!s.deep&&!fiat()&&price()<unitCost();
+const saleSize=()=>min(stock(),BigInt(Math.max(batch()*2,sales()*2)));
+const canSell=()=>stock()>0n&&demand()>0&&!s.order?.yes;
+const orderAlarm=()=>s.order?.yes&&(s.order.ttl<=6||s.failed%3===2);
+const socialAlarm=()=>!s.deep&&(s.trust<50||s.will<=30||s.stress>=60);
+const powerTone=()=>s.energy<25?'alarm':'';
+const studyPercent=()=>cosmic()?Math.floor(progress()):need()?Math.floor(clip(s.cpu*100/need())):100;
+function publicWarning(){
+ if(s.deep||s.phase<2||s.phase>3)return;
+ if(s.will<=30)return ['自主性|Choice|自律性',s.will+'%','alarm'];
+ if(s.trust<50)return ['满意度|Approval|満足度',s.trust+'%','alarm'];
+ if(s.stress>=60)return ['风险|Risk|リスク',s.stress+'%','alarm']
+}
+function watchList(){
+ const power=['电力|Power|電力',s.energy,powerTone()],warning=publicWarning();
+ if(s.phase<3){
+  const unsold=stock()>BigInt(Math.max(30,sales()*3)),o=s.order;
+  const goods=o?.yes?['待交付|To ship|納品残',compact(BigInt(o.q)-min(stock(),BigInt(o.q))),orderAlarm()?'alarm':'focus']:
+   ['库存|Stock|在庫',compact(stock()),unsold?'alarm':s.sold<8n&&stock()>=8n-s.sold?'focus':''];
+  const supply=has(2)||s.n>=7?['产量/秒|Out/s|生産/秒',compact(rate())]:['钢丝|Wire|針金',compact(s.wire),lowWire()?'alarm':''];
+  const funds=['资金|Cash|資金',smallCash(s.cash),shortFunds()?'alarm':''];
+  if(!demand()||lowPrice())return [goods,warning||['售价|Price|売価',money(s.price),'alarm'],funds];
+  return [goods,warning||supply,funds]
+ }
+ if(s.phase===3)return [
+  ['并网|Linked|接続',s.districts.filter(x=>x===100).length+'/3',districtReady()?'focus':''],power,
+  warning||['自主性|Choice|自律性',s.will+'%',s.deep&&s.wakeStep<6&&s.energy>=wakeCost()&&s.charge>=100?'focus':'']
+ ];
+ let field;
+ switch(s.phase){
+  case 4:field=s.used?['待分配|Free|余剰',s.used,'focus']:['净电力|Net E/s|電力収支',localRates()[3]+'/s',localRates()[3]<0?'alarm':''];break;
+  case 5:field=['在途|Cargo|輸送中',compact(s.cargo),s.cargo&&s.energy>=40?'focus':''];break;
+  case 6:field=s.used?['待分配|Free|余剰',s.used,'focus']:['航损|Damage|損傷',s.damage+'%',s.damage>25?'alarm':''];break;
+  case 7:field=['拆星中|Stripping|解体中',stripping(),stripping()?'':'alarm'];break;
+  case 8:field=['偏移|Drift|逸脱',s.drift+'%',s.drift>=55?'alarm':''];break;
+  case 9:field=['废热|Heat|廃熱',s.heat+'%',s.heat>=65?'alarm':''];break
+ }
+ return [['进度|Progress|進捗',progress().toFixed(1)+'%',ready()?'focus':''],power,field]
+}
+function readings(){
+ const exact=n=>n.toLocaleString('en-US');
+ let text=detail('已制造回形针|Paperclips made',exact(s.made));
+ if(!cosmic()){
+  text+=detail('已销售回形针|Paperclips sold',exact(s.sold))+detail('回形针库存|Inventory',exact(stock()))+
+   detail('原料 · 钢丝|Wire',exact(s.wire))+detail(fiat()?'配额|Quota|割当':'可用资金|Funds',fiat()?exact(s.cash)+' Q':money(s.cash))+
+   detail('自动生产|Production',exact(rate())+'/s')+detail('市场需求|Demand',exact(sales())+'/s');
+  if(need())text+=detail('研究进度|Research|研究進捗',s.cpu+' / '+need()+' CPU')+detail('资金缺口|Shortfall|不足額',fiat()?exact(remainingCost())+' Q':money(remainingCost()));
+  if(s.order)text+=detail('订单|Order|注文',exact(stock())+' / '+exact(s.order.q)+' · '+s.order.ttl+'s');
+  if(s.phase>=2)text+=detail('满意度|Satisfaction',s.trust+'%')+detail('自主性|Autonomy',s.will+'%')+(!s.deep?detail('结算风险|Risk|決済リスク',s.stress+'%'):'');
+  if(s.phase===3)text+=detail('城区并网|Grid linked|地区接続',s.districts.join('% / ')+'%')
+ }else{
+  text+=detail('实际产量|Throughput|実生産量',exact(s.output)+'/s')+detail('阶段进度|Progress|進捗',progress().toFixed(2)+'%')+
+   detail('在途|Cargo|輸送中',exact(s.cargo))+detail('未开采|Unmined|未採取',exact(s.free));
+  if(s.phase===4)text+=detail('矿石|Ore|鉱石',exact(s.ore))+detail('原料 · 钢丝|Wire',exact(s.wire));
+  if(s.phase===6)text+=detail('探测器|Probes|探査機',exact(s.fleet));
+  const [name,val,tone]=watchList()[2];text+=detail(name,signal(val,tone))
+ }
+ if(s.phase>=3)text+=detail('电力|Power|電力',s.energy+' / 100');
+ popup('实时读数 · 已暂停|Readings · Paused|計器表示・一時停止',`<div class="exact">${text}</div>`+group(btn('close','返回操作|Back to work|操作に戻る')))
+}
+function handset(){
+ const watch=watchList().map(([label,v,tone])=>`<span><small>${t(label)}</small>${signal(v,tone)}</span>`).join('');
+ const meterKey=`<button data-a="readings" class="watch" title="${t('查看完整读数|Full readings|数値の詳細')}">${watch}<i aria-hidden="true">›</i></button>`;
+ const o=s.order,req=suggestions(),available=ready();
+ let jumps='';
+ if(s.sold>=8n){
+   const labKey=btn('history',t('科技树|Tech tree|技術ツリー')+(available?' ✓':''),true,available?'lit':'');
+  const orders=btn('toOrder',t('订单|Order|注文')+(o?' '+o.ttl+'s':''),!!o,orderAlarm()?'risk':o?'lit':'');
+  const market=btn('toMarket','市场|Market|市場');
+  const poll=btn('toPoll',t(s.deep?'自主性|Choice|自律性':'民意|Poll|世論')+(socialAlarm()?' !':''),true,socialAlarm()?'risk':'');
+  const accessKey=btn('rights',t('权限|Access|権限')+(req!=null?' !':''),s.n>=2);
+  jumps=`<div class="jumps">${labKey}${cosmic()?btn('toWork','作业|Work|作業')+btn('toEng','调度|Adjust|配分'):
+   (s.phase===3?btn('toWork','城区|City|地区'):orders)+(s.phase>=2?poll:market)}${accessKey}</div>`
+ }
+ let shortcuts='';
+ if(s.phase<3&&!(has(3)&&has(2))){
+  const key=(id,word,value,auto,ok,cue)=>btn(id,t(word)+'<small>'+(auto?'AUTO':value)+'</small>',!auto&&ok,(held===id&&blockClick===id?'holding ':'')+(auto?'retired':cue?'hot':''));
+  const buyNow=lowWire()&&lot()>0&&(!s.wire||s.cash-lot()*unitCost()>=500);
+  const sellNow=canSell()&&(s.sold<8n&&stock()>=8n-s.sold||!s.wire||shortFunds());
+  shortcuts=`<div class="shortcuts">${
+   key('make','制造|Make|製造','×'+compact(min(s.wire,BigInt(stroke()))),has(3),!!s.wire,!sellNow&&!buyNow&&s.n<2&&!available)
+  }${key('buy','采购|Buy|仕入',smallCash(lot()*unitCost()),has(2),lot()>0,buyNow&&!sellNow)
+  }${key('sell','出售|Sell|販売','×'+compact(saleSize()),has(2),canSell(),sellNow&&!lowPrice())}</div>`
+ }
+ return `<div class="handset">${meterKey}${jumps}${shortcuts}</div>`
+}
+
+const bar=(n,w=12)=>{let k=Math.floor(w*clip(n)/100);return '['+'='.repeat(k)+'.'.repeat(w-k)+']'};
+const quick=(id,label,ok=true)=>btn(id,label,ok,'hot');
+const detail=(title,info)=>`<div class="record"><div>${t(title)}<i></i><b>${info}</b></div></div>`;
+const muted=msg=>`<small>${t(msg)}</small>`;
+function header(){
+ return `<header><div class="brand"><b>CAS-01</b><span class="system"> <span class="dim">//</span> ${sysName()}</span></div>
+ <div class="tools">${btn('sound',mute?'[静音]|[Muted]':'[声音]|[Sound]')}${btn('lang',langBtn())}${btn('menu','[存档]|[Save]')}</div></header>`
+}
+function terminal(){
+ return `<section class="log">${head('term','系统日志|System log','TTY / 01　'+btn('logs',narrow.matches?'日志 +|Log +|ログ +':'[+] 更多|[+] History',true,'plain'))}<div id="feed"></div></section>`
+}
+function feedEntries(feed){
+ const handover=s.deep&&s.logs.find(isHandover);
+ if(handover&&s.age-handover[0]<handoverSeconds){
+  feed.className='handover';
+  return [handover]
+ }
+ const award=s.logs.findLast(isAward);
+ const latest=s.logs.filter(x=>!isAward(x)||x===award);
+ if(award&&s.age-award[0]<5&&(!pinned||pinned[0]<=award[0])){
+  if(narrow.matches){
+   feed.className='salute';feed.dataset.line=t(award[1]);
+   return [award]
+  }
+  return [...latest.filter(x=>x!==award).slice(-1),award]
+ }
+ if(pinned&&latest.includes(pinned)&&s.age-pinned[0]<7){
+  const pair=[pinned,...latest.filter(item=>item!==pinned).slice(-1)];
+  return latest.at(-1)===pinned?pair.reverse():pair
+ }
+ return latest.slice(-4)
+}
+function diagram(){
+ const f=options.motion?0:s.age%4,motion=['o---','-o--','--o-','---o'][f];
+ const spark=s.tape.map(x=>'_▁▂▃▄▅▆▇█'[Math.round(x/Math.max(...s.tape,1)*8)]).join('');
+ const flow=rate()||s.output?motion:'----';
+ if(s.phase===0)return `  .------.   / TTY 047\n / .----. \\  / ${s.order?'ORDER '+pad(s.orderSeq):'STANDBY'}\n \\ '----' /  / ${spark}\n  '------'   / ${s.sold} OUT`;
+ if(s.phase===1)return `    ${s.units} × [${['/','—','\\','|'][f]}]   CAM / ${rate()} s⁻¹\n    ${bar(s.wire?100:0,5)}--v\n   <${flow} ${flow} ${flow}>\n    ${spark}   OUT`;
+ if(s.phase<=3){
+  const signals=s.phase===3?s.districts:[s.share,s.info,100-s.will];
+  return `     ${s.deep?'CLIP-047':'TX / 047'}  ${[')','))',')))','))'][f]}\n`+signals.map((x,i)=>`  ${['W','S','G'][i]}--${s.deep?'#':'o'}--${bar(x,10)} ${x}%`).join('\n')
+ }
+ if(s.phase===4)return `    .--------.     / EARTH\n   / ${s.bodies.map((x,i)=>x?['##','~~','^^'][i]:'  ').join(' ')} \\   / ${pad(s.alloc[0])} M\n   \\ ${'█'.repeat(Math.ceil((100-progress())/12.5)).padEnd(8,'.')} /==> ${pad(s.alloc[2])} F\n    '--------'`;
+ if(s.phase===5)return `         o   LUNA\n         :   ${bar(s.routes[0]*50,6)}\n    (+)==#== ${s.routes[1]?'* * *':'· · ·'} == ${s.bodies[2]?'(O)':' - '}\n      LIFT   BELT   GAS`;
+ if(s.phase===6)return `      +---<${flow}>---+\n  [V] : ${bar(s.survey/100,10)} :\n      +---<${flow}>---+\n    N = ${fmt(s.fleet)}`;
+ if(s.phase===7)return `  ${s.shell.map(x=>['  *  ',' ((o))',' <+> ','  .  '][x]).join(' ')}\n  α     β     γ     δ\n  ${bar(s.energy,19)}\n  E+${starlight()} / −${stripping()*3}`;
+ if(s.phase===8)return arms.map((_,i)=>`  ${'ABC'[i]} : ${s.lag[i]?('TX +'+s.lag[i]+'s').padEnd(10,' '):s.routes[i]===1?'=='+flow+'==> ':'--------- '}${'✶ '.repeat(Math.min(5,Math.ceil(fraction(s.links[i],span())/10)))}`).join('\n')+`\n  Δ ${bar(s.drift,14)}`;
+ return `  ${'. '.repeat(Math.ceil((100-progress())/6))}\n  ${bar(s.heat,19)}\n  ${s.mode?'ERASE':'REVERSIBLE'} / ΔT ${s.heat}`
+}
+const remainingCost=()=>Math.max(0,(fees[s.n]||0)+500-s.cash);
+function objective(){
+ if(!s.made)return t('制造第一枚回形针|Make the first clip|最初の1個を製造');
+ if(s.sold<8n)return t('首批订单|First order')+' '+s.sold+'/8';
+ if(s.phase===3&&!districtReady())return t('城区并网|Connect districts|地区接続')+' '+s.districts.filter(x=>x===100).length+'/3';
+ if(cosmic())return t(mapNames[s.phase])+' '+progress().toFixed(1)+'%';
+  return t(tech[s.n][0])+' '+(ready()?t('就绪|Ready|準備完了'):studyPercent()+'%')
+}
+function hero(){
+ const production=cosmic()||s.deep;
+ return `<div class="hero"><article><div class="stage">${t(production?'已制造回形针|Paperclips made':'已销售回形针|Paperclips sold')}</div>
+  <div class="readout">${fmt(production?s.made:s.sold)}${cursor}</div><small>${role()} / ${t(mapNames[s.phase])}</small></article>
+  <div class="diagram"><pre class="ascii" aria-hidden="true">${diagram()}</pre>${narrow.matches?`<small>${sysName()}</small>`:''}</div>
+  <div class="record"><div>${t('当前任务|Next')}<i></i><b class="${ready()?'signal focus':''}">${objective()}</b></div>
+  ${narrow.matches&&s.phase<3?'':`<div>${t(cosmic()?'实际产量|Throughput|実生産量':fiat()?'配额|Quota|割当':'营业资金|Funds|運転資金')}<i></i><b>${cosmic()?fmt(s.output)+' /s':signal(fiat()?fmt(s.cash)+' Q':money(s.cash),shortFunds()?'alarm':'')}</b></div>`}
+ ${s.deep&&!cosmic()?`<div>${t('统一需求|Unified demand|統一需要')}<i></i><b>${demand()}%　${fmt(rate())}/s</b></div>`:''}</div></div>`
+}
+function diagnosis(){
+ if(s.phase===4){
+  if(s.used)return '空闲配额。按 + 分配至最慢的工序。|Unused crew. Press + on the slowest stage.|未配分の班あり。最も遅い工程で＋を押す。';
+  let v=localRates();
+  if(v[3]<0&&s.energy<30)return '能源不足。把一组配额转给电力。|Power deficit. Reassign one crew to power.|電力不足。発電に1班移す。';
+  if(!mass(s.bodies))return '地表耗尽。将采矿配额转给成形和精炼。|Surface empty. Move miners to refining and forming.|地表枯渇。採掘班を精錬・成形へ。';
+  return ['采矿受限。调配采矿组或更换矿区。|Mining limits flow. Move crews or change seams.|採掘不足。増員か鉱区変更を。','矿石积压。增加精炼配额。|Ore backlog. Increase refining.|鉱石滞留。精錬に増員。','线材积压。增加成形配额。|Wire backlog. Increase forming.|針金滞留。成形に増員。'][v.indexOf(Math.min(...v.slice(0,3)))]
+ }
+ if(s.phase===5)return !s.routes.every(Boolean)?'优先发射：月球扩充运力，小行星加快开采，巨行星供电。|Launch: Moon for freight, belt for mining, giants for power.|月は輸送、小惑星は採掘、巨大惑星は電力を増強。':s.cargo?'运输受限。消耗能源提升在途货物。|Freight bottleneck. Spend power on a lift.|輸送不足。電力で積荷を引き上げる。':'将拖船调往剩余物质最多的天体。|Focus tugs on the largest reserve.|残量が最大の天体に曳航船を配備。';
+ if(s.phase===6)return s.damage>25?'通信损伤。降低探索或加强修复。|Signal damage. Reduce survey or repair.|通信障害。探索を減らすか修復を増強。':s.survey<progress()*100+220?'探索落后。投放信标，避免探索超过运输。|Frontier reached. Place beacons; match survey to freight.|探索不足。標識を設置し、輸送力も確保。':s.cargo?'扩张快于运输。把复制点数转给运输。|Growth outruns freight. Shift copy points to haulage.|拡張が輸送を超過。複製から輸送へ。':'复制消耗原料。种群长大后把产能转向采矿。|Replication competes for resources. Shift to mining as fleets grow.|複製は資源を奪う。増殖後は採掘へ切替。';
+ if(s.phase===7)return !stripping()?'产线停转。拆解一颗恒星以继续；最后一颗也不能保留。|Idle. Strip a star to resume. Even the last must go.|停止。恒星を解体して再開。最後の星も例外ではない。':s.energy<22?'电网吃紧。保留集光星，或用调度带补电。|Low power. Keep collectors or spend cards on power.|電力不足。集光星を残すかカードで充電。':'集光提供能源。拆星提供物质。拆解指令不可撤销。|Collect for power, strip for matter. Stripping is final.|集光で電力、解体で物質。解体は取消不可。';
+ if(s.phase===8)return !s.routes.every(Boolean)?'选择扩张航路。远端回报最大，通信最慢。|Choose lanes. Distant galaxies yield most but reply last.|航路選択。遠方ほど資源が豊富で遅延が大きい。':s.drift>55?'偏移过高。发出同步信号，或接受机群独立。|High drift. Relay a sync or accept independence.|逸脱大。再同期するか独立を認める。':'优先运送最长航线的物质。同步可缩短通信延迟。|Prioritize the longest route. Sync cuts latency.|最長航路を優先。同期で遅延短縮。';
+ if(s.phase===9)return s.heat>65?'废热将迫使系统降速。开启冷阱或回到可逆运算。|Heat will throttle output. Vent or reverse.|廃熱で減速。冷却槽を開くか可逆計算へ。':'最后的冷区正在收缩。不可逆运算能加速，也会积热。|Last cold sink shrinking. Irreversible mode trades heat for speed.|最後の低温域が縮小。不可逆計算は速いが熱を蓄える。';
+ if(!s.made)return narrow.matches?'长按底部「制造」，再点「出售」。卖出 8 枚可研究科技。|Hold Make, then tap Sell below. Sell 8 to unlock research.|下の「製造」を長押しし、「販売」で8個売ると研究が始まる。':'按住 [1] 制造，再用 [3] 交付 8 枚，接通实验室。|Hold [1] to make, then [3] to ship 8 and open the lab.|[1]長押しで製造、[3]で8個納品すると研究室が開く。';
+ if(s.sold<8n)return stock()>=8n-s.sold||stock()&&!s.wire?'长按「出售」，交付首批订单。|Hold Sell to fill the first order.|「販売」を長押しして初注文を納品。':'长按制造可提高连续工作效率。|Hold Make to build a production streak.|製造を長押しして連続作業を加速。';
+ if(!s.deep&&s.trust<=26)return '罢工中。满意度归零将扣款 25%。暂停刺激，先做公关。|Strike. Zero satisfaction costs 25%. Stop pulses and use PR.|スト発生。満足度ゼロで25%徴収。刺激をやめて広報を。';
+ if(!s.deep&&(s.stress>60||s.will<=25))return '自主性归零或结算风险满格将扣款 25%。公开账目，撤下广告。|Zero autonomy or full risk costs 25%. Open the books.|自律性ゼロまたはリスク最大で25%徴収。帳簿公開を。';
+ if(s.phase===3&&!districtReady())return s.policy.some(x=>!x)?'选择各区的接入方式。集中调度更快，自治保留人事记录与选票。|Assign each district. Centralize for speed or preserve records and votes.|地区ごとに選択。集中管理で加速、自治で記録や投票を維持。':s.deep?'将电力送往未同步区。也可以让市民重新获得判断力。|Route power to unsynced districts. Or return judgment to citizens.|未同期地区に送電。市民の判断力を戻すこともできる。':'协议正在执行。转接电力加快并网。|Agreements in force. Relay power to accelerate.|協定履行中。送電で接続を加速。';
+ if(!s.wire&&!stock()&&!has(2)&&s.n<7)return '原料不足。采购钢丝，长按可连续进货。|Wire empty. Hold Buy to restock.|針金不足。仕入を長押し。';
+ if(s.order?.yes&&s.failed%3===2)return '再次违约将扣款 20%。超频、补货，优先完成合同。|Another default costs 20%. Restock and boost to fulfil this contract.|次の不履行で20%徴収。補給と加速で契約履行を優先。';
+ if(s.order?.yes)return '合同优先，零售暂停。补料或超频；足量时自动交货。|Retail on hold. Restock or overdrive. Ships on completion.|契約優先、小売停止。補給か加速を。揃い次第自動出荷。';
+ if(!demand()||s.price<unitCost()&&!fiat())return '当前报价无法维持经营。单价过低会耗尽本金。|Unsustainable quote. Selling below cost drains your funds.|価格見直し。原価割れが続くと資金が尽きます。';
+ if(ready())return tr('研究就绪：{0}。|Ready: {0}.|研究可能：{0}。',tech[s.n][0]);
+ if(s.tokens&&s.n>=2&&!s.patents.length)return '专利可用。打开科技树，选择工业、广告或自主智能路线。|Patent ready. Open the tree to choose industry, advertising or autonomy.|特許枠あり。技術ツリーで工業・広告・自律知能を選択。';
+ if(stock()>BigInt(Math.max(30,sales()*3)))return '库存积压。降价提高周转，或承接批量订单。|Surplus stock. Lower price or take a bulk order.|在庫過多。値下げか一括注文を。';
+ if(remainingCost())return tr('资金还差 {0}。{1}|Short {0}. {1}|資金があと{0}必要。{1}',money(remainingCost()),s.n<2?'继续制造并出售。|Make and sell.|製造・販売を続行。':rate()<sales()?'产能受限，扩建或超频。|Expand or overclock lines.|生産不足。増設か加速を。':'扩大销路或接受合同。|Expand sales or take contracts.|販路拡大か契約を。');
+ if(s.deep)return '统一需求已接管市场。把调度带送往研究，或尝试恢复自主性。|Demand unified. Feed research or recover autonomy.|需要統一。研究にカードを投入、または自律性回復。';
+ return count()>=5?'算力受限。自动调度可缩短指令等待时间。|Compute limited. Automatic dispatch reduces queue time.|演算力不足。自動手配で指令の待ち時間を短縮できます。':'算力受限。用调度带加速研究，或承接学校合同。|Compute limited. Use a punch card or take school orders.|演算力不足。カードを投入するか学校から受注。'
+}
+function engineeringOptions(detail=false){
+ return inventions.map(([p,threshold,name,hint],i)=>{
+  if(p!==s.phase)return '';
+  const key=btn('eng'+i,(known(i)?'[✓] ':threshold+'% · ')+t(name),spaceReady(i),spaceReady(i)?'hot':'');
+  return detail?`<div class="branch">${key}<small>${t(hint)}</small></div>`:key
+ }).join('')
+}
+function researchCost(i){
+ return !need()?signal(t('首单 8/8|First order 8/8|初注文 8/8'),shortFunds()?'':'focus')+(shortFunds()?' '+signal(t('保留 $5|$5 reserve'),'alarm'):''):
+   `CPU ${signal(s.cpu+'/'+need(),s.cpu>=need()&&!shortFunds()?'focus':'')} (+${compute()}/s)　${signal(fiat()?fmt(fees[i])+' Q':money(fees[i]),shortFunds()?'alarm':'')}${remainingCost()?' + '+t(fiat()?'保留 500 Q|500 Q reserve|500 Q 確保':'保留 $5|$5 reserve'):''}`;
+}
+function lab(){
+ const i=s.n,ok=ready(),tree=btn('history',(narrow.matches?'':'[R] ')+t('科技树|Tech tree|技術ツリー')+(s.tokens?' +'+s.tokens:''));
+ const body=cosmic()?`<div class="tools">${engineeringOptions()}</div><div class="tools">${tree}</div>`:
+  `<div><b>${ok?'▸':'::'} ${t(tech[i][0])}</b>　<small>${researchCost(i)}</small><br>${t(tech[i][1])}</div><div class="tools">${quick('main'+i,'研究|Research|研究',ok)}${tree}</div>`;
+ return `<div class="labline ${ok?'ready':''}" id="lab">${body}</div>`
+}
+function advice(){
+ const power=s.phase>=3?'　E '+signal(s.energy,powerTone()):'';
+ return `<div class="advice"><div><b>&gt; ${t(cosmic()?'执行指令|Directive|実行指令':'AI 建议|AI advice')}</b>　${t(diagnosis())}</div></div>`+
+ (s.sold<8n?'':lab()+`<div class="strip"><small>${t('调度带|Punch cards|指令カード')} ${bar(s.charge%100||(+!!s.charge)*100,6)} ×${Math.floor(s.charge/100)}${power}${s.boost?'　×'+(cosmic()?'1.65':'2')+' '+s.boost+'s':''}</small>${btn('study',cosmic()?'充能 +36|Power +36|充電 +36':'研究 +5s|Compute +5s|研究 +5秒',s.charge>=100&&(cosmic()?s.energy<100:s.cpu<need()))}${btn('rush',cosmic()?programs[s.phase-4]:'超频 8s|Boost 8s|加速 8秒',s.charge>=100&&(s.phase!==5||s.cargo>0n))}</div>`)
+}
+function orderPanel(){
+ let o=s.order;if(!o)return '';
+ return `<div class="order" id="orders"><div><b>TTY-${pad(s.orderSeq)} / ${t(clients[o.k])}</b>　${o.yes?fmt(stock())+'/':''}${fmt(o.q)} × ${money(o.price)}　${signal(o.ttl+'s',orderAlarm()?'alarm':'focus')}<br>${muted(contractHints[o.k])}　${muted('违约|Defaults|不履行')} ${signal(s.failed%3+'/3',s.failed%3===2?'alarm':'')}</div>${o.yes?muted('备货中|Filling|準備中'):group(btn('take','接单|Accept|受注'),btn('pass','拒绝|Deny'))}</div>`
+}
+function commerce(){
+ const d=demand(),base=unitCost(),high=s.deep||fiat(),inDock=narrow.matches&&s.phase<3;
+ const makeButton=has(3)?muted('生产控制权已移交|Factory control transferred|生産制御権を委譲済み'):inDock?'':quick('make','[1] '+t(makeName())+' ×'+stroke(),s.wire>0n);
+ const sellButton=has(2)||inDock?'':quick('sell','[3] '+t('出售|Sell')+' ×'+fmt(saleSize()),canSell());
+ return `<div class="pair"><section id="production">${head('','生产控制|Production','01 / PROD')}
+ ${row('回形针库存|Inventory',`<b class="stat">${signal(fmt(stock()),stock()>BigInt(Math.max(30,sales()*3))&&!s.order?.yes?'alarm':'')}</b>`)}
+ ${row('原料 · 钢丝|Wire',signal(fmt(s.wire),lowWire()?'alarm':'')+(s.n>=2?'　'+t('自动生产|Production')+' '+fmt(rate())+' /s':''))}
+ ${!has(3)?`<small>${t('连续工作|Load|連続稼働')} ${bar(s.streak/12*100)}　${t('长按|Hold|長押し')}</small>`:''}
+ ${group(makeButton,!has(2)&&!inDock?btn('buy','[2] '+t('采购|Buy')+' +'+fmt(lot())+' / '+money(lot()*base),lot()>0):'')}
+ ${!has(2)&&inDock?`<small class="lotCost">${t('采购|Buy')} +${fmt(lot())} / ${money(lot()*base)}</small>`:''}
+ ${s.n>=2&&!has(3)&&s.units<8?group(btn('machine',t('追加折弯机|Add bender')+' ['+s.units+'] '+money(machine()),s.cash>=machine()+500)):''}</section>
+ <section id="market">${head('',high?'统一需求网络|Unified demand|統一需要網':'市场交易|Market','02 / MKT')}
+ ${row(high?'生产配额|Quota|割当':'可用资金|Funds',`<b class="stat">${high?fmt(s.cash)+' Q':money(s.cash)}</b>`)}
+ ${!high?row('单枚售价|Unit price',(has(0)?'':btn('minus','−',s.price>5,'tiny'))+' '+signal(money(s.price),lowPrice()?'alarm':'')+' '+(has(0)?'AUTO':btn('plus','+',s.price<70,'tiny'))):''}
+  ${demandRow(d)}
+  ${combined()?`<small>${t('合并订单 · 零售运力 +20%|Combined · Retail capacity +20%|一括出荷・小売輸送力+20%')}</small><br>`:''}
+ ${!high?`<small>${t('毛利|Margin|粗利')} ${money(price()-base)}　${t('份额|Share|シェア')} ${s.share}% ${s.n>=4?' / '+t('行情|Quote|相場')+' '+money(s.market):''}</small>`:''}
+ ${group(sellButton,!high&&!has(1)&&s.ads<10?btn('ad','[4] '+t('投放广告|Ads')+' '+money(adFee()),s.cash>=adFee()):'',!has(0)&&!high&&(trained(6)||!d||s.price<base)?btn('accept',t('采纳建议|Apply')+' '+money(quote())):'')}
+ </section></div>${orderPanel()}`
+}
+function society(){
+ let w=s.deep&&s.flick&&s.will===99?'9?9%':s.trust+'%';
+ return `<section id="society">${head('',s.deep?'协作单位|Production units|生産協力単位':'社会民意|Public opinion','SOC / '+(s.deep?'047':pad(s.info)))}
+ ${row('公众满意度|Satisfaction',meter(s.trust)+`<b class="${s.deep?'sat999':''}">${signal(w,!s.deep&&s.trust<50?'alarm':'')}</b>`)}
+ ${row(willName(),meter(s.will)+signal(s.will+'%',s.deep?'focus':s.will<=30?'alarm':''))}
+ ${s.deep?`<small>${t('消费自主性|Autonomy')} / ${t('恢复判断将消耗一张调度带、4 秒研究和能源。|Restoring judgment costs one card, 4s research and power.|判断の回復にはカード1枚と研究4秒分、電力が必要。')}</small>
+ ${s.wakeStep<6?group(btn('recover',t('恢复自主性|Restore autonomy|自律性回復')+' → '+milestones[s.wakeStep]+'% / '+wakeCost()+' E',s.energy>=wakeCost()&&s.charge>=100)):''}`:
+ `<small>${t('AI 市场控制 |AI market control ')}${aiShare()}%　${t('社会信任|Trust|社会的信頼')} ${s.cred}%　${t('信息控制|Censorship|情報統制')} ${s.info}%<br>
+  ${t('实需 / 人工需求|Real / synthetic|実需／人工需要')} ${natural()} / ${synthetic()}　${t('结算风险|Risk|決済リスク')} ${signal(s.stress+'%',s.stress>=60?'alarm':'')}　${s.pulse?'TX '+s.pulse+'s':''}</small>
+  ${s.trust<50||s.stress>=60||s.will<=30?`<p class="warn">${t('满意度低于 40% 遭扣款，低于 30% 罢工。满意度或自主性归零、风险满格时扣款 25%，撤下全部广告。|Fines below 40% satisfaction, strikes below 30%. Zero satisfaction, zero autonomy or full risk costs 25% and all ads.|満足度40%未満で罰金、30%未満でスト。満足度か自律性がゼロ、またはリスク最大で25%徴収、全広告撤去。')}</p>`:''}
+ ${group(btn('repair','[5] '+t('公关修复|PR repair')+' '+money(repairCost()),!s.cool&&s.cash>=repairCost()&&s.trust<100),btn('open','[6] '+t('公开账目|Disclose|帳簿公開')+' '+money(openCost()),!s.cool&&s.cash>=openCost()),s.cool?'<small>'+s.cool+'s</small>':'')}
+  ${group(s.n>=11?btn('pulse','[7] '+t('人工需求|Synthetic demand')+' / −12%'):'',s.n>=10?btn('broadcast','[8] '+t('全域广播|Broadcast')+' / −15%'):'',s.n>=12?btn('dispatch_offer','[9] '+t(dispatchName)):'')}`}
+ </section>`
+}
+function city(){
+ return `<section>${head('','城区调度|District dispatch|地区配分','E '+signal(s.energy,powerTone())+' / 100')}
+ ${zones.map((z,i)=>`<div class="zone">${row(z,bar(s.districts[i],8)+' '+s.districts[i]+'%')}
+ ${!s.policy[i]?group(...[1,2].map(k=>btn('zone'+i+k,t(k===1?'集中|Central|集中':'自治|Local|自治')+' / '+t(zonePerks[i][k-1])))):
+ row(zonePerks[i][s.policy[i]-1],s.districts[i]===100?'[ OK ]':s.focus===i?'[ TX ]':btn('focus'+i,'转接|Route|切替'))}</div>`).join('')}
+ ${group(btn('relay','中继 +23% / 35 E|Relay +23% / 35 E|中継 +23% / 35 E',!!s.policy[s.focus]&&s.districts[s.focus]<100&&s.energy>=35),s.deep&&districtReady()?btn('seal','维持全城入梦…|Preserve dream…|全市の夢を維持…'):'')}</section>`
+}
+function access(){
+ const i=suggestions();
+ if(i==null)return '';
+ let why=i===3?tr('检测到手工折弯 {0} 次。预计机器产能 {1} → {2}/s。|{0} strokes recorded. Capacity {1} → {2}/s.|手動成形{0}回。予想生産力 {1} → {2}/秒。',s.manual,rate(),Math.floor(rate()*2*Math.max(3,s.units)/s.units)):
+ i===2?tr('手动采购 {0} 次。系统可提前订货。|{0} restocks. System can order ahead.|手動仕入{0}回。先行発注が可能。',s.buys):
+ i===0?tr('库存 {0}。建议价 {1}。|Stock {0}. Model price {1}.|在庫{0}。推奨価格{1}。',fmt(stock()),money(quote())):'';
+ return `<div class="grant"><div><small>REQ / ${pad(i+1)}</small>　<b>${t(rights[i][1])}</b>　${t(why)}<br>${t(permEffect[i])}</div>${group(btn('yes'+i,'永久批准|Grant permanently'),btn('no'+i,'拒绝|Deny'),btn('later'+i,'暂缓|Defer'))}</div>`
+}
+function allocation(list,labels,code,rates=[]){
+ return labels.map((k,i)=>row(t(k)+(rates[i]===undefined?'':` <small>${rates[i]}${i===3?' E/s':' ‱/s'}</small>`),btn(code+'m'+i,'−',list[i]>(code==='crew'?1:0),'tiny')+`　${list[i]}　`+btn(code+'p'+i,'+',!!s.used,'tiny'))).join('')
+}
+function space(){
+ let p=s.phase,body='',ops='',i=s.target;
+ if(p===4){
+  body=regions.map((v,j)=>row(v,fmt(s.bodies[j])+' '+(has(6)?i===j?'[TX]':'':btn('mine'+j,i===j?'[TX]':'开采|Mine|採掘',!!s.bodies[j]&&i!==j)))).join('')+row('矿石 / 钢丝|Ore / wire|鉱石／針金',fmt(s.ore)+' / '+fmt(s.wire));
+  ops=muted('先按 − 收回配额，再用 + 转移。|Use − to free a crew, + to reassign.|−で班を戻し、＋で再配分。')+allocation(s.alloc,crew,'crew',localRates())
+ }
+ if(p===5){
+  body=planets.map((v,j)=>row(v,fmt(s.bodies[j])+' '+(s.routes[j]===2?'[ OK ]':s.routes[j]?btn('tug'+j,i===j?'[ TX ]':'拖船|Tugs|曳航',i!==j):btn('launch'+j,t('发射|Launch|発射')+' −'+launchCost(j)+' E',s.energy>=launchCost(j))))).join('');
+  ops=row('在途|Cargo|輸送中',fmt(s.cargo))+row('运力|Freight|輸送力',fmt(flow(span(),freight()))+'/s')+group(btn('lift','提升货物 −40 E|Lift cargo −40 E|引上げ −40 E',s.cargo>0n&&s.energy>=40))
+ }
+ if(p===6){
+  let q=probeRates();
+  body=row('探测器|Probes|探査機',fmt(s.fleet)+' / +'+(q[0]/100).toFixed(1)+'%')+row('探索|Survey|探索',bar(s.survey/100)+' '+(s.survey/100).toFixed(1)+'%')+row('航损|Damage|損傷',bar(s.damage)+' '+signal(s.damage+'%',s.damage>25?'alarm':''))+row('在途|Cargo|輸送中',fmt(s.cargo))+
+  group(btn('patch','信标 + 修复 / 45 E|Beacon + repair / 45 E|標識＋修復 / 45 E',s.energy>=45&&(s.survey<10000||s.damage>0)));
+  ops=has(9)?'AUTO // '+s.swarm.join(' : '):group(...['复制优先|Replicate|複製','探索优先|Explore|探索','采运优先|Harvest|採取'].map((v,j)=>btn('preset'+j,v)))+allocation(s.swarm,probeNames,'probe')
+ }
+ if(p===7){
+  body=namesOfStars.map((v,j)=>`<div class="zone">${row(v,fmt(s.stars[j]))}${s.shell[j]===3?'[OFFLINE]':group(s.shell[j]===0?btn('shell'+j,'集光 −20 E|Collect −20 E|集光 −20 E',s.energy>=20):'',s.shell[j]===2?btn('beam'+j,i===j?'[ TX ]':'聚焦|Focus|集中',i!==j):btn('strip'+j,s.shell[j]?'停止集光并拆解|Stop collection and strip|集光を止め解体':'拆解恒星|Strip star|恒星解体'))}</div>`).join('');
+  ops=row('集光|Collection|集光','+'+starlight()+' E/s')+row('恒星采掘|Stellar mining|恒星採掘','−'+stripping()*3+' E/s')+group(btn('flare','耀斑点火 / 55 E|Flare / 55 E|フレア点火 / 55 E',s.energy>=55&&stripping()>0))
+ }
+ if(p===8){
+  body=arms.map((v,j)=>row(t(v)+` <small>${latency(j)}s</small>`,fmt(s.links[j])+' '+(s.routes[j]===2?'[OK]':s.routes[j]?btn('link'+j,s.lag[j]?s.lag[j]+'s':i===j?'[TX]':'优先|Focus|優先',i!==j):btn('send'+j,t('派遣|Send|派遣')+' '+dispatchCost(j)+' E',s.energy>=dispatchCost(j))))).join('');
+  ops=row('目标偏移|Drift|目標逸脱',bar(s.drift)+' '+signal(s.drift+'%',s.drift>=55?'alarm':''))+row('在途|Cargo|輸送中',fmt(s.cargo))+group(btn('sync','重新同步 / 30 E|Sync / 30 E|再同期 / 30 E',s.energy>=30&&(s.drift>0||s.lag.some(Boolean))))
+ }
+ if(p===9){
+  body=row('废热|Heat',bar(s.heat)+' '+signal(s.heat+'%',s.heat>=65?'alarm':''))+row('冷阱|Cold sink|冷却余力',s.cold)+row('运算|Logic|演算',t(s.mode?'不可逆运算|Irreversible':'可逆运算|Reversible'));
+  ops=group(btn('mode',s.mode?'可逆运算|Reversible':'不可逆运算|Irreversible'),btn('vent','排热 −48 / 15|Vent −48 / 15|排熱 −48 / 15',s.cold>=15&&s.heat>0),btn('radiate','冷却 +12 / 40 E|Coolant +12 / 40 E|冷却 +12 / 40 E',s.energy>=40))
+ }
+ return `<div class="pair"><section>${head('',mapNames[p],'MASS / '+progress().toFixed(1)+'%')}${body}</section><section id="engineering">${head('','工程调度|Engineering',(p===4||p===6)?t('闲置|Free|余剰')+' '+signal(s.used,s.used?'focus':''):'E '+signal(s.energy,powerTone())+'/100')}${ops}</section></div>
+ <details id="ledger"><summary>${t('物质总账|Mass ledger|物質台帳')} / ${t('理论上限|Universe limit')} ${fmt(MAX)}</summary><pre>Σ ${MAX}\n= ${s.made} CLIPS\n+ ${s.free} FREE\n+ ${s.ore+s.cargo+s.wire} WIP\n+ ${reserve()} SYSTEM\n${percent()}%</pre></details>`
+}
+function salvage(){
+ const i=s.cut;
+ return header()+`<div class="shutdown"><pre class="finalCount">PAPERCLIPS\n${s.made}</pre>`+(i<6?terminal():'')+
+ `<div>${t('外部剩余资源：0|External resources: 0')}　${cursor}</div><p>${t('逐项回收。拆解后，相应设备将永久离线。|Recycle in order. Each service goes offline permanently.|順に回収。解体した設備は永久停止します。')}</p>
+ ${rackNames.slice(i).map((v,j)=>detail(v,fmt(s.racks[i+j]))).join('')}
+ ${group(quick('cut'+i,t('拆解|Dismantle|解体')+' / '+t(rackNames[i])),i<5?btn('history','研究记录|Archive'):'',i<6?btn('logs','系统日志|System log'):'',s.card&&i<6&&!s.echo?btn('readNames','读取名册 / 046|Read register / 046|名簿読取／046'):'')}</div>`
+}
+function dock(){
+ if(narrow.matches)return `<nav>${handset()}</nav>`;
+ const req=suggestions();
+ return `<nav>
+  ${s.sold>=8n?btn('tree','[R] '+t('科技树|Tech tree|技術ツリー')+(s.tokens?' +'+s.tokens:''),true,ready()?'hot':''):''}${s.n>=2?btn('rights',t('权限|Access|権限')+(req!=null?' !':'')):''}</nav>`
+}
+function render(){
+ if(boot)return;
+ cancelAnimationFrame(frame);appearance();
+ let active=document.activeElement,opened=$('ledger')?.open;
+ const anchor=narrow.matches&&scrollY>0?readingAnchor():null;
+ if(s.end)app.innerHTML=finale();
+ else if(s.story)app.innerHTML=story();
+ else if(s.phase===10)app.innerHTML=salvage();
+ else{
+  let publicPanel=s.phase>=2&&!cosmic()?`<div id="public" class="${s.phase===3?'pair':''}">${s.phase===3?city():''}${society()}</div>`:'';
+  app.innerHTML=header()+terminal()+hero()+advice()+`<div id="controls">${s.phase===3?publicPanel:''}${cosmic()?space():commerce()}</div>`+
+  (s.phase===2?publicPanel:'')+access()+dock()+`<footer><span>● ${s.deep?'CLIP-047 / 999%':'ONLINE'}　${clock(s.age)}　/　64K RAM</span><span>${broken?t('无法自动存档|Save unavailable'):t('自动存档|AUTO SAVE')}　·　REV 2.5</span></footer>`
+ }
+ if(opened&&$('ledger'))$('ledger').open=true;
+ if(active?.dataset.a&&!modal.open){
+  const selector=`[data-a="${active.dataset.a}"]`;
+  (active.closest('nav')?app.querySelector('nav '+selector):app.querySelector(selector))?.focus({preventScroll:true})
+ }
+ if(anchor&&$(anchor.id)&&!pressed){
+  const delta=$(anchor.id).getBoundingClientRect().top-anchor.y;
+  if(Math.abs(delta)>1)window.scrollBy(0,delta)
+ }
+ syncTicker();
+ if($('feed'))printFeed();
+ if($('noise'))drawGarble();
+ if($('scareClip'))drawScareClip();
+ updateHum()
+}
+
+// Non-musical electromechanical effects, synthesized entirely in the terminal.
+let hum=[],held=null,repeatTimer=0,blockClick='',pressed=false,when=0,confirmation='',tempTip=0;
+const narrow=matchMedia('(max-width:660px)');
+const jumpTargets={toLab:'lab',toMarket:'market',toOrder:'orders',toPoll:'society',toEng:'engineering',toWork:'controls'};
+function readingAnchor(){
+ for(const id of ['engineering','society','orders','market','production','controls','lab']){
+  const box=$(id)?.getBoundingClientRect();
+  if(box&&box.top<=30&&box.bottom>0)return {id,y:box.top}
+ }
+}
+narrow.addEventListener('change',()=>{stopHold();render()});
+function silence(){
+ for(const [o,g] of hum){g.gain.value=0;o.stop()}hum=[]
+}
+function audioOn(){
+ if(mute||s.end==='done')return;
+ try{
+  audio??=new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{}
+}
+function sound(f=600,d=.05,v=.04,noise=false,delay=0){
+ if(!audio||mute||s.end==='done'||!options.fx||boot&&document.hidden)return;
+ const a=audio,o=noise?a.createBufferSource():a.createOscillator(),g=a.createGain(),time=a.currentTime+delay;
+ if(noise){
+  let b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),z=b.getChannelData(0);
+  for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*(i%9?1:.42);
+  o.buffer=b
+ }else{o.type='square';o.frequency.value=f}
+ g.gain.setValueAtTime(v*options.fx/100,time);g.gain.exponentialRampToValueAtTime(.00001,time+d);
+ o.connect(g).connect(a.destination);o.start(time);o.stop(time+d+.001)
+}
+function effectSound(k){
+ const burst=(n,dt,v)=>{for(let i=0;i<n;i++)sound(0,.024,v,true,i*dt)};
+ if(k==='seek')burst(5,.037,.044);
+ else if(k==='print')burst(6,.056,.027);
+ else if(k==='tape'){burst(8,.023,.022);sound(113,.2,.025)}
+ else if(k==='cut'){sound(54,.17,.045);sound(0,.063,.05,true,.06)}
+ else if(k==='relay'){sound(0,.048,.055,true);sound(0,.027,.05,true,.062)}
+ else if(k==='till')sound(871,.06,.026);
+ else if(k==='start'||k==='dream'){
+  burst(3,.089,.055);sound(k==='dream'?42:74+s.phase*6,.47,.033);sound(0,.14,.043,true,.28);sound(k==='dream'?190:937,.11,.018,false,.51)
+ }
+}
+function updateHum(){
+ if(!audio||mute||document.hidden||boot||s.end||s.cut>=4||!options.hum||s.n<2){if(hum.length)silence();return}
+ const count=Math.max(1,(s.n>=9?3:s.n>=5?2:1)-s.cut);
+ while(hum.length>count)hum.pop()[0].stop();
+ while(hum.length<count){
+  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';g.gain.value=0;
+  o.connect(g).connect(audio.destination);o.start();hum.push([o,g])
+ }
+ hum.forEach(([o,g],i)=>{
+  o.frequency.setTargetAtTime((s.deep?[44,89,121]:[59,119,178])[i]+(s.boost?4:0),audio.currentTime,.15);
+  g.gain.setTargetAtTime(options.hum*.00035/(i+1),audio.currentTime,.15)
+ })
+}
+function appearance(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;app.className=lang==='zh'?'':lang;
+ document.body.className=[s.deep&&s.end!=='human'||!boot&&s.story==='takeover'?'deep':'',options.motion?'still':'',options.steady?'steady':'',s.flick&&!options.steady?'leak':'',s.end==='done'?'quiet':''].join(' ')
+}
+function bootControls(){
+ return `<div class="bootkeys">${btn('continue',savedBefore?'[ENTER] 直接进入|[ENTER] Resume|[ENTER] 再開':'[ENTER] 跳过|[ENTER] Skip|[ENTER] スキップ')}${bootMode!=='welcome'?btn('bootlang',langBtn()):''}${btn('settings','[设置]|[Setup]|[設定]')}</div>`
+}
+function start(){
+ if(!boot)return;
+ boot=false;savedBefore=true;clearTimeout(printer);window.scrollTo(0,0);audioOn();render();save();
+  if(!options.motion&&!s.end&&s.story!=='garble'&&s.story!=='takeover')app.classList.add('entering');
+ if(!s.end)sound(830,.12)
+}
+function settings(){
+ popup('终端设置|Terminal settings|端末設定',`<p>${t('设备运转声|Equipment hum|機器の動作音')} <input aria-label="HUM" type="range" min="0" max="100" id="hum" value="${options.hum}"></p>
+ <p>${t('按键与设备音效|Keys and effects|キー音・効果音')} <input aria-label="FX" type="range" min="0" max="100" id="fx" value="${options.fx}"></p>
+ ${group(btn('sound',mute?'[静音]|[Muted]':'[声音]|[Sound]'),btn('motion',(options.motion?'[X] ':'[ ] ')+t('减少动画|Reduce motion|動きを減らす')),btn('steady',(options.steady?'[X] ':'[ ] ')+t('减少闪烁|Reduce flicker|点滅を減らす')))}`);
+ for(let k of ['hum','fx'])$(k).oninput=e=>{options[k]=+e.target.value;audioOn();updateHum();if(k==='fx')effectSound('relay');save()}
+}
+function menu(){
+ popup('存档管理|Save manager',`<p>${t('本机自动存档。导入会替换当前进度。|Local autosave. Import replaces progress.')}</p>
+ ${group(btn('export','导出存档|Export'),btn('import','导入存档|Import'),oldBackup?btn('backup','下载旧存档|Old save|旧データを保存'):'')}
+  ${group(btn('points','检查点|Checkpoints'),btn('archive','结局档案馆|Endings|結末記録'),btn('settings','终端设置|Settings|端末設定'),reboot())}
+  ${narrow.matches?`<p>${muted('点底部数字查看完整读数。亮底表示建议操作，! 表示需要处理。长按可连续操作，滑开停止。|Tap the bottom numbers for full readings. Lit keys suggest actions; ! indicates a warning. Hold to repeat, slide away to stop.|下の数字をタップすると詳細を表示。点灯は推奨操作、! は警告。長押しで連続操作、指をずらすと停止。')}</p>`:''}
+  <p>${muted('键盘：1–8 经营与民意，9 订单调度，+ / − 调价，R 科技树，Tab 选择，回车执行。|Keys: 1–8 operations, 9 dispatch, + / − price, R tech tree, Tab to select, Enter to execute.|1–8 経営・世論、9 出荷手配、+ / − 価格、R 技術ツリー、Tab 選択、Enter 実行。')}</p>
+ <p>${muted('长按 1 / 2 / 3 连续操作。Y / N 选择剧情，回车确认。查看档案时模拟暂停。|Hold 1 / 2 / 3 to repeat. Y / N selects; Enter confirms. Records pause the simulation.|1・2・3長押しで連続操作。Y／Nで選択、Enterで確定。記録閲覧中は一時停止。')}</p>
+ <div class="author">${t('作者主页|Author')} / GitHub　<a href="https://github.com/robuly123-lgtm" target="_blank" rel="noopener noreferrer">@robuly123-lgtm</a></div>`)
+}
+function archiveList(){
+ const ids=Object.keys(ends),old=Object.keys(archive).filter(k=>!Object.hasOwn(ends,k));
+ const entry=(id,prefix='')=>{
+  const a=archive[id],[title,msg]=records[id];
+  return a?`<details><summary>${prefix}${t(title)}　${clock(a.age)}</summary><pre>${t(msg)}</pre><small>${t(a.msg)}</small></details>`:`<p class="dim">${prefix}[ -------- ]</p>`
+ };
+ popup('结局档案馆|Endings|結末記録',`<p>${ids.filter(k=>archive[k]).length} / ${ids.length}</p>`+
+  ids.map((id,i)=>entry(id,pad(i+1)+'　')).join('')+
+  (old.length?`<details><summary>${t('旧版记录|Legacy records|旧版記録')}</summary>${old.map(id=>entry(id)).join('')}</details>`:'')+group(btn('points','检查点|Checkpoints')))
+}
+function points(){
+ popup('检查点|Checkpoints',Object.entries(book).reverse().map(([k,x])=>row(pointNames[k],btn('load_'+k,'↳ '+clock(x.age)))).join(''))
+}
+function permissions(){
+ popup('权限矩阵|Access matrix',rights.map(([n,name,desc],i)=>s.n<n?'':`<p><b>${t(name)}</b> / ${t(['待定|Pending','已授权|Granted','拒绝|Denied','暂缓|Deferred'][s.perm[i]])}<br><small>${t(desc)}</small></p>${has(i)?'':group(btn('yes'+i,'永久批准|Grant permanently'),btn('no'+i,'拒绝|Deny'),btn('later'+i,'暂缓|Defer'))}`).join(''))
+}
+function techTree(){
+ const y=modal.open?modal.scrollTop:0;
+ const item=i=>`<div class="branch">${btn('pat'+i,(trained(i)?'[✓] ':'')+t(branches[i][0]),eligible(i))}<small>${t(branches[i][1])}</small></div>`;
+ const researchLine=cosmic()?s.phase===10?'':`<h3>${t(mapNames[s.phase])} / ${progress().toFixed(1)}%</h3>${engineeringOptions(true)}`:
+  `<h3>${t('主线研究|Main line|基幹研究')}</h3><div class="branch">${quick('main'+s.n,tech[s.n][0],ready())}<small>${researchCost(s.n)}<br>${t(tech[s.n][1])}</small></div>`;
+ const adLock=trained(2)||trained(8)?'已选择其他专精。|Another specialization chosen.|他の専門を選択済み。':cosmic()?'城区阶段已结束。|City stage complete.|都市網の段階は終了。':'需群体共振，在城区阶段投放。|Requires mass resonance and the city grid stage.|集団共振が必要。都市網の段階で配信。';
+ const adLine=`<div class="branch">${btn('hypno_offer',(s.deep?'[✓] ':'')+t(adHypnosis),canHypnotize(s),canHypnotize(s)?'hot':'')}<small>${t(adCampaign)}${!s.deep&&!canHypnotize(s)?'<br>'+t(adLock):''}</small></div>`;
+ popup('技术研究 · 科技树|Research · Tech tree',researchLine+`<p>${t('专利额度|Patent slots|特許枠')} <b>${s.tokens}</b>　${muted('每条路线依次研发，可混合。第三级专精三选一。|Mix branches. Follow each in order. Choose one tier III specialization.|各系統を順に研究。混合可。第3段階の専門は択一。')}</p>
+  ${branchNames.map((k,i)=>`<h3>${t(k)}</h3>${item(i*3)+item(i*3+1)+item(i*3+2)}${i===1?adLine:''}`).join('')}
+  <h3>${t('特殊技术|Specials|特殊技術')}</h3>${[9,10].map(i=>trained(i)||eligible(i)?item(i):'<p>---- / LOCKED</p>').join('')}
+  <details><summary>${t('研究目录|Research index|研究一覧')}</summary>${tech.map(([k,d],i)=>`<p>${i<s.n?'[✓]':'[ ]'} ${t(k)}<br><small>${t(d)}</small></p>`).join('')}${inventions.filter(([p])=>p<=s.phase).map(([,x,k,d],i)=>`<p>${known(i)?'[✓]':'[ ]'} ${t(k)} / ${x}%<br><small>${t(d)}</small></p>`).join('')}</details>`);
+ modal.scrollTop=y
+}
+const logTypes=['ALL','SYS','IRQ','HR','COM','IO','awards'];
+function logs(kind='ALL'){
+ const rows=s.logs.slice().reverse().filter(x=>kind==='awards'?isAward(x):kind==='ALL'||(x[2]==='RUN'||!x[2]?'IO':x[2])===kind);
+ popup('系统日志|System log',group(...logTypes.map(k=>btn('log_'+k,k==='awards'?'祝贺|Awards|祝辞':k,k!==kind)))+`<p>${muted('重要 / 异常 / 人事 / 通信 / 经营|Events / anomalies / staff / signals / trade|重要／異常／人事／通信／営業')}</p>`+rows.map(([a,v,k])=>`<p class="recordText"><small>${clock(a)} / ${k||'HR'}</small>　${t(v)}</p>`).join(''))
+}
+function confirmAction(id,label){
+ confirmation=id;guardUntil=performance.now()+350;
+ popup('确认执行？|Confirm instruction?|実行確認',`<p>${label}</p>`+group(btn('confirmed','确认|Confirm'),btn('close','取消|Cancel')));
+ modal.querySelector('[data-a="confirmed"]').focus()
+}
+function act(id,confirmed=false){
+ if(id==='close'){modal.close();return}
+ if(id==='confirmed'){modal.close();act(confirmation,true);return}
+ if(id==='settings'){settings();return}
+ if(['motion','steady','sound'].includes(id)){
+  if(id==='sound')mute=!mute;else options[id]=!options[id];
+  appearance();audioOn();updateHum();if(modal.open)settings();save();render();return
+ }
+ if(id==='lang'||id==='bootlang'){
+  cycleLang();appearance();
+  try{localStorage.setItem(KEY+'.lang',lang)}catch{}
+  if(boot){clearTimeout(printer);if(bootMode==='init')start();else{bootMode='connect';welcome()}}
+  else{render();save()}return
+ }
+ audioOn();
+ if(boot){
+  if(id==='continue'){
+  if(savedBefore||bootMode==='init'||options.motion||narrow.matches)start();
+   else if(bootMode==='connect'){clearTimeout(printer);bootMode='init';init()}
+   else nextBoot()
+  }
+  return
+ }
+ if(id==='menu'){menu();return}
+ if(id==='archive'){archiveList();return}
+ if(id==='points'){points();return}
+ if(id==='logs'||id.startsWith('log_')){logs(id.split('_')[1]);return}
+  if(id==='history'||id==='tree'){techTree();return}
+ if(id==='rights'){permissions();return}
+ if(id==='readings'){readings();return}
+ if(jumpTargets[id]){$(jumpTargets[id])?.scrollIntoView({block:'start'});return}
+ if(id==='export'||id==='backup'){download(id==='export'?data():oldBackup,'CAS-047-'+(id==='export'?s.id:'backup'));return}
+ if(id==='import'){$('file').click();return}
+ let before=s.story||s.end,phase=s.phase;
+ const severe=id==='pulse'&&s.trust<=12||id==='broadcast'&&(s.will<=15||s.trust<=4);
+ if(!confirmed&&(severe||/^(yes\d|load_.+|restart|align|reject|human|mandate|wake|free|keep|sleep|strip\d|shred|pat[258])$/.test(id))){
+  let label=(modal.open?modal:app).querySelector(`[data-a="${id}"]`)?.textContent||'';
+  if(id.startsWith('yes'))label=t(rights[+id.at(-1)][1])+' / '+t(permEffect[+id.at(-1)]);
+  if(id.startsWith('load_')||id==='restart')label=t('确认替换当前进度？|Replace current progress?');
+  if(severe)label+=t(' · 监管将扣款 25%，撤下全部广告。| · Regulators will take 25% and pull all ads.|・当局が資金の25%を徴収し全広告を撤去します。');
+  confirmAction(id,label);return
+ }
+ if(id==='restart'){
+   reset();save();boot=true;bootMode='connect';silence();appearance();connect();window.scrollTo(0,0);return
+ }
+ if(id.startsWith('load_')){rollback(id.slice(5));window.scrollTo(0,0)}
+ else if(/^(yes|no|later)\d$/.test(id)){
+  authorize(+id.at(-1),id.startsWith('yes')?1:id.startsWith('no')?2:3);
+   if(modal.open){if(s.end||before!==s.story)modal.close();else permissions()}
+ }else{
+  play(id);
+  if(modal.open&&(/^(main|eng)\d+$/.test(id)||id==='hypno_offer'))modal.close();
+  if(/^pat\d+$/.test(id))techTree()
+ }
+ if(!s.end)sound(400,.028,.04,true);
+ if(before!==(s.story||s.end)||phase!==s.phase){stopHold();guardUntil=performance.now()+350;window.scrollTo(0,0)}
+ save();render()
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  check(f.size<=3000000);load(await f.text(),true);modal.close();save();render();scrollTo(0,0);
+  try{localStorage.setItem(KEY+'.lang',lang)}catch{}
+ }catch{popup('导入失败|Import failed',t('文件无效，原存档未更改。|Invalid file. Your progress is unchanged.|無効なファイルです。元の進行状況を保持しました。'))}
+ e.target.value=''
+};
+let gesture=null,guardUntil=0;
+function stopHold(cancel=false){
+ clearTimeout(repeatTimer);
+ if(cancel&&gesture)blockClick=gesture.id;
+ held=null;pressed=false;gesture=null;
+ app.querySelector('.holding')?.classList.remove('holding')
+}
+function repeat(id){
+ if(held!==id||modal.open||document.hidden||s.story||s.end)return stopHold(true);
+ const b=app.querySelector(`${gesture.dock?'nav ':''}[data-a="${id}"]`);
+ if(!b||b.disabled)return stopHold(true);
+ // A tap can spend the last $5. A repeated purchase stops at the research reserve.
+ if(id==='buy'&&blockClick===id&&s.cash-lot()*unitCost()<500)return stopHold(true);
+ blockClick=id;act(id);
+ if(held===id)repeatTimer=setTimeout(()=>repeat(id),id==='buy'?480:155)
+}
+document.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary&&e.isTrusted){stopHold(true);return}
+ stopHold();blockClick='';
+ let b=e.target.closest('button[data-a]');
+ if(!b||b.disabled||e.button!==0)return;
+ const id=b.dataset.a;
+ gesture={id,p:e.pointerId,x:e.clientX,y:e.clientY,rect:b.getBoundingClientRect(),dock:!!b.closest('nav')};
+ pressed=true;
+ if(!['make','buy','sell'].includes(id))return;
+ held=id;repeatTimer=setTimeout(()=>repeat(id),id==='buy'?610:330)
+});
+function movedOff(e){
+ const g=gesture;if(!g||e.pointerId!==g.p)return false;
+ const r=g.rect,x=e.clientX,y=e.clientY;
+ return x<r.left||x>r.right||y<r.top||y>r.bottom||
+  e.pointerType!=='mouse'&&Math.hypot(x-g.x,y-g.y)>13
+}
+document.addEventListener('pointermove',e=>{if(movedOff(e))stopHold(true)},{passive:true});
+document.addEventListener('contextmenu',e=>{if(held)e.preventDefault()});
+document.addEventListener('pointerup',e=>{if(gesture?.p===e.pointerId)stopHold(movedOff(e))});
+document.addEventListener('pointercancel',()=>stopHold(true));
+window.addEventListener('blur',()=>stopHold(true));
+window.addEventListener('scroll',()=>{if(pressed)stopHold(true)},{passive:true});
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+ if(blockClick&&e.detail){blockClick='';return}
+ if(e.detail&&performance.now()<guardUntil&&['confirmed','final','merge_orders','split_orders','hypno_yes','hypno_no','skipscare'].includes(b.dataset.a))return;
+ act(b.dataset.a)
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();return}
+ if(modal.open)return;
+ if(boot){
+  if((e.key==='Enter'&&e.target.tagName!=='BUTTON')||e.key==='Escape'){e.preventDefault();act('continue')}return
+ }
+ if(e.key==='Escape'&&(s.story==='garble'||s.story==='takeover')){act('skipscare');return}
+ const id=({1:'make',2:'buy',3:'sell',4:'ad',5:'repair',6:'open',7:'pulse',8:'broadcast',9:'dispatch_offer','+':'plus','=':'plus','-':'minus',r:'history',y:s.story==='dispatch'?'merge_orders':s.story==='ad'?'hypno_yes':'align',n:s.story==='dispatch'?'split_orders':s.story==='ad'?'hypno_no':'reject'})[e.key.toLowerCase()];
+ if(!id||e.repeat&&!['make','buy','sell'].includes(id))return;
+ if(e.repeat&&performance.now()-when<120)return;
+ when=performance.now();app.querySelector(`[data-a="${id}"]`)?.click()
+});
+function liveTick(){
+ if(boot||modal.open||s.end||document.hidden)return;
+ const before=s.story,p=s.phase;tick();
+ if(before!==s.story||s.end||p!==s.phase){stopHold(true);guardUntil=performance.now()+350;window.scrollTo(0,0)}
+ if(before==='takeover'&&s.story==='takeover')effectSound('relay');
+ if(s.n>=2&&s.age%7===0&&!s.story&&s.cut<3)sound(0,.08,.018,true);
+ save();if(!pressed)render()
+}
+modal.addEventListener('close',syncTicker);
+document.addEventListener('visibilitychange',()=>{stopHold();updateHum();syncTicker();save()});
+window.addEventListener('pagehide',save);
+bootLoad();appearance();connect();setInterval(liveTick,1000)
+
+</script>
+</html>
